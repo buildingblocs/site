@@ -15,20 +15,20 @@
     "sanity"
   ],
   "dependencies": {
-    "@sanity/vision": "^6.13.2",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "sanity": "^6.13.2",
-    "sanity-plugin-media": "^4.3.1",
-    "sanity-plugin-singleton-management": "^1.0.7",
-    "styled-components": "^6.1.18"
+    "@sanity/vision": "^6.15.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "sanity": "^6.15.0",
+    "sanity-plugin-media": "^6.2.0",
+    "sanity-plugin-singleton-management": "^1.1.1",
+    "styled-components": "^6.5.3"
   },
   "devDependencies": {
-    "@sanity/eslint-config-studio": "^6.0.0",
-    "@types/react": "^19.2.14",
-    "eslint": "^9.28",
-    "prettier": "^3.5",
-    "typescript": "^5.8"
+    "@sanity/eslint-config-studio": "^7.0.0",
+    "@types/react": "^19.3.0",
+    "eslint": "^10.10",
+    "prettier": "^3.9",
+    "typescript": "^7.0"
   },
   "prettier": {
     "bracketSpacing": false,

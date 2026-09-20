@@ -1,10 +1,12 @@
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - '@sanity/diff@6.1.0 || 6.5.0'
-  - '@sanity/mutator@6.1.0 || 6.5.0'
-  - '@sanity/schema@6.1.0 || 6.5.0'
-  - '@sanity/types@6.1.0 || 6.5.0'
-  - '@sanity/util@6.1.0 || 6.5.0'
-  - '@sanity/vision@6.1.0 || 6.5.0'
-  - sanity@6.1.0 || 6.5.0
+  - '@sanity/diff@6.1.0 || 6.5.0 || 6.15.0'
+  - '@sanity/mutator@6.1.0 || 6.5.0 || 6.15.0'
+  - '@sanity/schema@6.1.0 || 6.5.0 || 6.15.0'
+  - '@sanity/types@6.1.0 || 6.5.0 || 6.15.0'
+  - '@sanity/util@6.1.0 || 6.5.0 || 6.15.0'
+  - '@sanity/vision@6.1.0 || 6.5.0 || 6.15.0'
+  - sanity@6.1.0 || 6.5.0 || 6.15.0
+  - '@sanity/access-ui@6.15.0'
+  - '@sanity/validation@6.15.0'
