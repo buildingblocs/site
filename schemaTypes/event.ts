@@ -154,8 +154,7 @@ export const eventType = defineType({
                         }]
                     }
                 ]
-            }],
-            validation: (Rule) => Rule.required()
+            }]
         }),
         defineField({
             name: "prospectus",
