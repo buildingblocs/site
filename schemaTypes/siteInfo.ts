@@ -115,6 +115,11 @@ export const siteInfoType = defineType({
               name: 'message',
               title: 'Message',
             },
+            {
+              type: 'string',
+              name: 'smallMessage',
+              title: 'Message for smaller screens',
+            },
             ...linkFields,
           ],
         },
