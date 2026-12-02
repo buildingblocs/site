@@ -86,12 +86,50 @@ export type SiteInfo = {
       message?: string
       type?: 'info' | 'alert' | 'warn'
     }
-    navItem?: {
-      isPageURL?: boolean
-      pageRef?: PageReference
-      pageURL?: string
-      title?: string
-    }
+    items?: Array<
+      | {
+          label?: string
+          isInternal?: boolean
+          externalLink?: string
+          internalLink?: PageReference | EventReference
+          _type: 'navLink'
+          _key: string
+        }
+      | {
+          label?: string
+          fill?: 'none' | 'pages' | 'events'
+          parentPage?: PageReference
+          extraLinks?: Array<{
+            label?: string
+            isInternal?: boolean
+            externalLink?: string
+            internalLink?: PageReference | EventReference
+            _type: 'navLink'
+            _key: string
+          }>
+          moreLink?: {
+            label?: string
+            isInternal?: boolean
+            externalLink?: string
+            internalLink?: PageReference | EventReference
+          }
+          seeAllLabel?: string
+          seeAllLink?: {
+            isInternal?: boolean
+            externalLink?: string
+            internalLink?: PageReference | EventReference
+          }
+          emptyState?: {
+            message?: string
+            description?: string
+            isInternal?: boolean
+            externalLink?: string
+            internalLink?: PageReference | EventReference
+          }
+          _type: 'navDropdown'
+          _key: string
+        }
+    >
   }
 }
 

@@ -1,6 +1,7 @@
 import {defineType, defineField} from 'sanity'
 import {linkFields} from '../components/link'
 import {shareImageField} from '../components/shareImage'
+import {navItemsField} from '../components/nav'
 
 export const siteInfoType = defineType({
   name: 'siteInfo',
@@ -112,78 +113,7 @@ export const siteInfoType = defineType({
             },
           ],
         },
-        {
-          type: 'object',
-          name: 'navItem',
-          title: 'Nav Item',
-          fields: [
-            {
-              type: 'boolean',
-              name: 'isPageURL',
-              title: 'Use URL',
-              description: 'Use this if the page has not yet been migrated to Pages folder',
-              initialValue: false,
-            },
-            {
-              name: 'pageRef',
-              title: 'Page',
-              type: 'reference',
-              to: [{ type: 'page' }],
-              hidden: ({ parent }) => Boolean(parent?.isPageURL),
-              validation: (Rule) =>
-                Rule.custom((value, context) => {
-                  const parent = context.parent as { isPageURL?: boolean } | undefined
-
-                  if (parent?.isPageURL) return true
-                  if (!value) return 'Required'
-
-                  return true
-                }),
-            },
-            {
-              name: 'pageURL',
-              title: 'Link to Page',
-              type: 'url',
-              hidden: ({ parent }) => !Boolean(parent?.isPageURL),
-              validation: (Rule) =>
-                Rule.custom((value, context) => {
-                  const parent = context.parent as { isPageURL?: boolean } | undefined
-
-                  if (!parent?.isPageURL) return true
-                  if (!value) return 'Required'
-
-                  return true
-                }),
-            },
-            {
-              name: 'title',
-              type: 'string',
-              description: '(Optional) Set a custom title for this navbar item',
-            },
-          ],
-
-          preview: {
-            select: {
-              customTitle: 'title',
-              pageTitle: 'pageRef.title',
-              pageURL: 'pageURL',
-              isPageURL: 'isPageURL',
-            },
-            prepare({ customTitle, pageTitle, pageURL, isPageURL }) {
-              return {
-                title:
-                  customTitle ||
-                  pageTitle ||
-                  pageURL ||
-                  'Untitled nav item',
-
-                subtitle: isPageURL
-                  ? 'Manual URL'
-                  : 'Page reference',
-              }
-            },
-          },
-        }
+        navItemsField,
       ],
     }),
   ],

@@ -64,7 +64,7 @@ export const pageType = defineType({
       name: 'sidebarOrder',
       title: 'Sidebar order',
       description:
-        'Position among the pages in the same directory, in the sidebar and in directory lists: 1 comes first. Pages without a number come last, in their usual order.',
+        'Position among the pages in the same directory, in the sidebar, in directory lists and in navbar dropdowns: 1 comes first. Pages without a number come last, in their usual order.',
       type: 'number',
       validation: (Rule) => Rule.integer().min(0),
     }),
