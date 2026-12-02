@@ -60,13 +60,36 @@ export const pageType = defineType({
         slugify: (input) => input.toLowerCase().replace(/\s+/g, '-').slice(0, 200),
       },
       validation: (Rule) =>
-        Rule.required().custom((slug, context) => {
-          // pages inside a directory get a prefixed URL, so they can't clash
-          if (context.document?.parent) return true
+        Rule.required().custom(async (slug, context) => {
+          const current = slug?.current ?? ''
+          const trimmed = current.replace(/^\/+|\/+$/g, '')
 
-          const first = slug?.current?.replace(/^\/+/, '').split('/')[0].toLowerCase()
-          if (first && reservedSlugs.includes(first)) {
-            return `"${first}" is already used by the site. Pick another slug or a Directory.`
+          // "/" on its own is the home page; anything else is a single segment,
+          // because the parent directory already supplies the rest of the path
+          if (current !== '/' && trimmed.includes('/')) {
+            return 'A slug is one word, without "/". Use the Directory field to put the page inside another.'
+          }
+
+          const parentRef = (context.document?.parent as {_ref?: string} | undefined)?._ref
+
+          // pages inside a directory get a prefixed URL, so they can't clash with built-in routes
+          if (!parentRef && reservedSlugs.includes(trimmed.toLowerCase())) {
+            return `"${trimmed}" is already used by the site. Pick another slug or a Directory.`
+          }
+
+          // two pages in the same place can't share a URL
+          const id = (context.document?._id ?? '').replace(/^drafts\./, '')
+          const siblings = await context
+            .getClient({apiVersion: '2024-01-01'})
+            .fetch<Array<{title?: string; slug?: string}>>(
+              `*[_type == "page" && !(_id in [$id, "drafts." + $id]) && ((defined($parent) && parent._ref == $parent) || (!defined($parent) && !defined(parent)))]{title, "slug": slug.current}`,
+              {id, parent: parentRef ?? null},
+            )
+          const clash = siblings.find(
+            (page) => (page.slug ?? '').replace(/^\/+|\/+$/g, '').toLowerCase() === trimmed.toLowerCase(),
+          )
+          if (clash) {
+            return `"${clash.title ?? trimmed}" already uses this slug in the same place.`
           }
           return true
         }),

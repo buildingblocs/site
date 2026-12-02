@@ -20,55 +20,6 @@ export const siteInfoType = defineType({
       name: 'footer',
       type: 'object',
       fields: [
-        // {
-        //   name: 'main',
-        //   type: 'array',
-        //   title: 'Main Links',
-        //   of: [
-        //     {
-        //       type: 'object',
-        //       fields: [
-        //         {
-        //           type: 'string',
-        //           name: 'title',
-        //         },
-        //         ...linkFields,
-        //       ],
-        //     },
-        //   ],
-        // },
-        // {
-        //   name: 'section',
-        //   type: 'array',
-        //   title: 'Sections',
-        //   of: [
-        //     {
-        //       type: 'object',
-        //       fields: [
-        //         {
-        //           type: 'string',
-        //           name: 'title',
-        //         },
-        //         {
-        //           type: 'array',
-        //           name: 'links',
-        //           of: [
-        //             {
-        //               type: 'object',
-        //               fields: [
-        //                 {
-        //                   type: 'string',
-        //                   name: 'title',
-        //                 },
-        //                 ...linkFields,
-        //               ],
-        //             },
-        //           ],
-        //         },
-        //       ],
-        //     },
-        //   ],
-        // },
         {
           name: 'social',
           type: 'array',

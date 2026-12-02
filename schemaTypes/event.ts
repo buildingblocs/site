@@ -46,8 +46,7 @@ export const eventType = defineType({
         defineField({
             name: "signupForm",
             title: "Signup Link",
-            type: "url",
-            validation: (Rule) => Rule.required()
+            type: "url"
         }),
         defineField({
             name: "status",
@@ -68,6 +67,7 @@ export const eventType = defineType({
             of: [
                 {
                     type: "object",
+                    preview: { select: { title: "title", subtitle: "url" } },
                     fields: [
                         { name: "title", type: "string" },
                         { name: "url", type: "url", title: "URL" }
@@ -78,6 +78,17 @@ export const eventType = defineType({
         defineField({
             type: "array",
             name: "sponsors",
+            validation: (Rule) =>
+                Rule.custom((sponsors?: Array<{ sponsor?: { _ref?: string } }>) => {
+                    const seen = new Set<string>();
+                    for (const item of sponsors ?? []) {
+                        const ref = item.sponsor?._ref;
+                        if (!ref) continue;
+                        if (seen.has(ref)) return "The same sponsor is listed twice";
+                        seen.add(ref);
+                    }
+                    return true;
+                }),
             of: [
                 {
                     type: "object",
@@ -122,19 +133,19 @@ export const eventType = defineType({
                     name: "openExcerpt",
                     type: "string",
                     title: "Nav Bar Description, Registration Open",
-                    description: "Description that will be shown on the nav bar, when the event is open for registration"
+                    description: "Shown under the event name in the nav bar while registration is open"
                 },
                 {
                     name: "closedExcerpt",
                     type: "string",
                     title: "Nav Bar Description, Registration Closed",
-                    description: "Description that will be shown on the nav bar, when the event is ongoing. Note: Usually set the same as Event Over"
+                    description: "Shown under the event name in the nav bar once registration has closed but the event is not over yet (e.g. while it is running). Often the same as the Event Over one."
                 },
                 {
                     name: "overExcerpt",
                     type: "string",
                     title: "Nav Bar Description, Event Over",
-                    description: "Description that will be shown on the nav bar, when the event is over. Note: Usually set the same as Registration Closed"
+                    description: "Shown under the event name in the nav bar after the event has ended. Often the same as the Registration Closed one."
                 }
             ]
         }),
@@ -144,11 +155,15 @@ export const eventType = defineType({
             type: "array",
             of: [{
                 type: "object",
+                title: "Day",
+                preview: { select: { title: "day" } },
                 fields: [
                     { name: "day", type: "string" },
                     {
                         name: "tracks", type: "array", of: [{
                             type: "object",
+                            title: "Track",
+                            preview: { select: { title: "track" } },
                             fields: [
                                 { name: "track", type: "string" },
                                 {
@@ -156,11 +171,15 @@ export const eventType = defineType({
                                     type: "array",
                                     of: [{
                                         type: "object",
+                                        title: "Method",
+                                        preview: { select: { title: "methodName" } },
                                         fields: [
-                                            { name: "methodName", type: "string" },
+                                            { name: "methodName", type: "string", title: "Way of getting there" },
                                             {
                                                 name: "steps", type: "array", of: [{
                                                     type: "object",
+                                                    title: "Step",
+                                                    preview: { select: { title: "step", media: "image" } },
                                                     fields: [
                                                         { name: "image", type: "image", title: "Image" },
                                                         { name: "step", type: "string", title: "Step" }
@@ -180,22 +199,19 @@ export const eventType = defineType({
             name: "prospectus",
             title: "Prospectus",
             type: "array",
-            of: [{ type: "image" }],
-            validation: (Rule) => Rule.required()
+            of: [{ type: "image" }]
         }),
         defineField({
             name: "details",
             title: "Key Details",
             type: "array",
-            of: [{ type: "string" }],
-            validation: (Rule) => Rule.required()
+            of: [{ type: "string" }]
         }),
         defineField({
             title: "Description",
             name: "description",
             type: "array",
-            of: [richTextBlock],
-            validation: (Rule) => Rule.required()
+            of: [richTextBlock]
         }),
         defineField({
             title: "FAQ",
@@ -203,12 +219,12 @@ export const eventType = defineType({
             type: "array",
             of: [{
                 type: "object",
+                preview: { select: { title: "question", subtitle: "answer" } },
                 fields: [
                     { name: "question", type: "string", title: "Question" },
                     { name: "answer", type: "text", title: "Answer" }
                 ]
-            }],
-            validation: (Rule) => Rule.required()
+            }]
         }),
         defineField({
             name: "schedule",
@@ -217,8 +233,9 @@ export const eventType = defineType({
             of: [
                 {
                     name: "timeline",
-                    title: "Timeline",
+                    title: "Track",
                     type: "object",
+                    preview: { select: { title: "track" } },
                     fields: [
                         {
                             name: "track",
@@ -234,6 +251,7 @@ export const eventType = defineType({
                                     name: "dayItem",
                                     title: "Day",
                                     type: "object",
+                                    preview: { select: { title: "day" } },
                                     fields: [
                                         {
                                             name: "day",
