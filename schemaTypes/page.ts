@@ -1,6 +1,20 @@
 import {defineType, defineField} from 'sanity'
 import {customBlock} from '../components/block'
 
+const reservedSlugs = [
+  'events',
+  'partners',
+  'past-years',
+  '2017',
+  '2018',
+  '2019',
+  '2020',
+  '2021',
+  '2022',
+  '2023',
+  '2024',
+]
+
 export const pageType = defineType({
   name: 'page',
   title: 'Page',
@@ -46,7 +60,17 @@ export const pageType = defineType({
         maxLength: 200, // will be ignored if slugify is set
         slugify: (input) => input.toLowerCase().replace(/\s+/g, '-').slice(0, 200),
       },
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) =>
+        Rule.required().custom((slug, context) => {
+          // pages inside a directory get a prefixed URL, so they can't clash
+          if (context.document?.parent) return true
+
+          const first = slug?.current?.replace(/^\/+/, '').split('/')[0].toLowerCase()
+          if (first && reservedSlugs.includes(first)) {
+            return `"${first}" is already used by the site. Pick another slug or a Directory.`
+          }
+          return true
+        }),
     }),
     defineField({
       name: 'useImageHero',

@@ -22,7 +22,8 @@ export const eventType = defineType({
                     .toLowerCase()
                     .replace(/\s+/g, "-")
                     .slice(0, 200)
-            }
+            },
+            validation: (Rule) => Rule.required()
         }),
         defineField({
             name: "signupForm",
@@ -73,7 +74,8 @@ export const eventType = defineType({
                         {
                             name: "sponsor",
                             type: "reference",
-                            to: [{ type: "partners" }]
+                            to: [{ type: "partners" }],
+                            validation: (Rule) => Rule.required()
                         },
                         {
                             name: "tier",

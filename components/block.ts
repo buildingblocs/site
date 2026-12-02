@@ -93,6 +93,30 @@ const blockCta = {
     ]
 }
 
+const blockPartners = {
+    type: 'object',
+    name: 'partnersBlock',
+    title: 'Partners',
+    fields: [
+        defineField({
+            name: 'eventRef',
+            title: 'Event',
+            type: 'reference',
+            to: [{ type: 'event' }],
+            description: "Show this event's sponsors",
+            validation: (Rule) => Rule.required()
+        })
+    ],
+    preview: {
+        select: {
+            event: 'eventRef.name'
+        },
+        prepare({ event }: { event?: string }) {
+            return { title: 'Partners', subtitle: event ?? 'No event selected' }
+        }
+    }
+};
+
 export const customBlock = defineField({
     title: 'Content',
     name: 'content',
@@ -102,6 +126,7 @@ export const customBlock = defineField({
         blockImage,
         blockImageCover,
         blockCta,
+        blockPartners,
         {
             type: 'object',
             name: 'columnLayout',
@@ -125,7 +150,8 @@ export const customBlock = defineField({
                                         { type: 'block' },
                                         blockImage,
                                         blockImageCover,
-                                        blockCta
+                                        blockCta,
+                                        blockPartners
                                     ],
                                 })
                             ],

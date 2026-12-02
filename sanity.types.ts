@@ -15,6 +15,31 @@
 export declare const internalGroqTypeReferenceTo: unique symbol
 
 // Source: schema.json
+export type SanityImageAssetReference = {
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
+}
+
+export type ImageCoverImage = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "image.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  _type: 'image'
+}
+
+export type PrimaryButton = {
+  text?: string
+  link?: string
+}
+
+export type SecondaryButton = {
+  text?: string
+  link?: string
+}
+
 export type EventReference = {
   _ref: string
   _type: 'reference'
@@ -29,11 +54,11 @@ export type AboutReference = {
   [internalGroqTypeReferenceTo]?: 'about'
 }
 
-export type SanityImageAssetReference = {
+export type PageReference = {
   _ref: string
   _type: 'reference'
   _weak?: boolean
-  [internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
+  [internalGroqTypeReferenceTo]?: 'page'
 }
 
 export type SiteInfo = {
@@ -44,24 +69,6 @@ export type SiteInfo = {
   _rev: string
   name?: string
   footer?: {
-    main?: Array<{
-      title?: string
-      isInternal?: boolean
-      externalLink?: string
-      internalLink?: EventReference | AboutReference
-      _key: string
-    }>
-    section?: Array<{
-      title?: string
-      links?: Array<{
-        title?: string
-        isInternal?: boolean
-        externalLink?: string
-        internalLink?: EventReference | AboutReference
-        _key: string
-      }>
-      _key: string
-    }>
     social?: Array<{
       title?: string
       link?: string
@@ -79,6 +86,7 @@ export type SiteInfo = {
     featured?: {
       showFeatured?: boolean
       message?: string
+      smallMessage?: string
       isInternal?: boolean
       externalLink?: string
       internalLink?: EventReference | AboutReference
@@ -88,7 +96,145 @@ export type SiteInfo = {
       message?: string
       type?: 'info' | 'alert' | 'warn'
     }
+    navItem?: {
+      isPageURL?: boolean
+      pageRef?: PageReference
+      pageURL?: string
+      title?: string
+    }
   }
+}
+
+export type Page = {
+  _id: string
+  _type: 'page'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title?: string
+  desc?: string
+  showList?: boolean
+  parent?: PageReference
+  slug?: Slug
+  useImageHero?: boolean
+  imageHero?: Array<{
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    _type: 'image'
+    _key: string
+  }>
+  content?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>
+          text?: string
+          _type: 'span'
+          _key: string
+        }>
+        style?: 'normal' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'blockquote'
+        listItem?: 'bullet' | 'number'
+        markDefs?: Array<{
+          href?: string
+          _type: 'link'
+          _key: string
+        }>
+        level?: number
+        _type: 'block'
+        _key: string
+      }
+    | {
+        asset?: SanityImageAssetReference
+        media?: unknown
+        hotspot?: SanityImageHotspot
+        crop?: SanityImageCrop
+        alt?: string
+        _type: 'blockImage'
+        _key: string
+      }
+    | {
+        image?: ImageCoverImage
+        altText?: string
+        name?: string
+        link?: string
+        desc?: string
+        _type: 'imageCover'
+        _key: string
+      }
+    | {
+        title?: string
+        desc?: string
+        primaryButton?: PrimaryButton
+        secondaryButton?: SecondaryButton
+        _type: 'cta'
+        _key: string
+      }
+    | {
+        eventRef?: EventReference
+        _type: 'partnersBlock'
+        _key: string
+      }
+    | {
+        columns?: Array<{
+          content?: Array<
+            | {
+                children?: Array<{
+                  marks?: Array<string>
+                  text?: string
+                  _type: 'span'
+                  _key: string
+                }>
+                style?: 'normal' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'blockquote'
+                listItem?: 'bullet' | 'number'
+                markDefs?: Array<{
+                  href?: string
+                  _type: 'link'
+                  _key: string
+                }>
+                level?: number
+                _type: 'block'
+                _key: string
+              }
+            | {
+                asset?: SanityImageAssetReference
+                media?: unknown
+                hotspot?: SanityImageHotspot
+                crop?: SanityImageCrop
+                alt?: string
+                _type: 'blockImage'
+                _key: string
+              }
+            | {
+                image?: ImageCoverImage
+                altText?: string
+                name?: string
+                link?: string
+                desc?: string
+                _type: 'imageCover'
+                _key: string
+              }
+            | {
+                title?: string
+                desc?: string
+                primaryButton?: PrimaryButton
+                secondaryButton?: SecondaryButton
+                _type: 'cta'
+                _key: string
+              }
+            | {
+                eventRef?: EventReference
+                _type: 'partnersBlock'
+                _key: string
+              }
+          >
+          _type: 'column'
+          _key: string
+        }>
+        _type: 'columnLayout'
+        _key: string
+      }
+  >
 }
 
 export type SanityImageCrop = {
@@ -105,6 +251,12 @@ export type SanityImageHotspot = {
   y?: number
   height?: number
   width?: number
+}
+
+export type Slug = {
+  _type: 'slug'
+  current?: string
+  source?: string
 }
 
 export type About = {
@@ -156,13 +308,7 @@ export type About = {
         _key: string
       }
     | {
-        image?: {
-          asset?: SanityImageAssetReference
-          media?: unknown
-          hotspot?: SanityImageHotspot
-          crop?: SanityImageCrop
-          _type: 'image'
-        }
+        image?: ImageCoverImage
         altText?: string
         name?: string
         link?: string
@@ -173,15 +319,14 @@ export type About = {
     | {
         title?: string
         desc?: string
-        primaryButton?: {
-          text?: string
-          link?: string
-        }
-        secondaryButton?: {
-          text?: string
-          link?: string
-        }
+        primaryButton?: PrimaryButton
+        secondaryButton?: SecondaryButton
         _type: 'cta'
+        _key: string
+      }
+    | {
+        eventRef?: EventReference
+        _type: 'partnersBlock'
         _key: string
       }
     | {
@@ -215,13 +360,7 @@ export type About = {
                 _key: string
               }
             | {
-                image?: {
-                  asset?: SanityImageAssetReference
-                  media?: unknown
-                  hotspot?: SanityImageHotspot
-                  crop?: SanityImageCrop
-                  _type: 'image'
-                }
+                image?: ImageCoverImage
                 altText?: string
                 name?: string
                 link?: string
@@ -232,15 +371,14 @@ export type About = {
             | {
                 title?: string
                 desc?: string
-                primaryButton?: {
-                  text?: string
-                  link?: string
-                }
-                secondaryButton?: {
-                  text?: string
-                  link?: string
-                }
+                primaryButton?: PrimaryButton
+                secondaryButton?: SecondaryButton
                 _type: 'cta'
+                _key: string
+              }
+            | {
+                eventRef?: EventReference
+                _type: 'partnersBlock'
                 _key: string
               }
           >
@@ -251,12 +389,6 @@ export type About = {
         _key: string
       }
   >
-}
-
-export type Slug = {
-  _type: 'slug'
-  current?: string
-  source?: string
 }
 
 export type PartnersReference = {
@@ -384,6 +516,23 @@ export type Partners = {
   }
 }
 
+export type MediaFolderReference = {
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'media.folder'
+}
+
+export type MediaFolder = {
+  _id: string
+  _type: 'media.folder'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  name?: string
+  parent?: MediaFolderReference
+}
+
 export type MediaTag = {
   _id: string
   _type: 'media.tag'
@@ -491,17 +640,24 @@ export type Geopoint = {
 }
 
 export type AllSanitySchemaTypes =
+  | SanityImageAssetReference
+  | ImageCoverImage
+  | PrimaryButton
+  | SecondaryButton
   | EventReference
   | AboutReference
-  | SanityImageAssetReference
+  | PageReference
   | SiteInfo
+  | Page
   | SanityImageCrop
   | SanityImageHotspot
-  | About
   | Slug
+  | About
   | PartnersReference
   | Event
   | Partners
+  | MediaFolderReference
+  | MediaFolder
   | MediaTag
   | SanityImagePaletteSwatch
   | SanityImagePalette
