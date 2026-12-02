@@ -22,6 +22,14 @@ export type SanityImageAssetReference = {
   [internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
 }
 
+export type ShareImage = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  _type: 'image'
+}
+
 export type PageReference = {
   _ref: string
   _type: 'reference'
@@ -43,6 +51,13 @@ export type SiteInfo = {
   _updatedAt: string
   _rev: string
   name?: string
+  defaultShareImage?: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    _type: 'image'
+  }
   footer?: {
     social?: Array<{
       title?: string
@@ -111,6 +126,7 @@ export type Event = {
   _rev: string
   name?: string
   slug?: Slug
+  shareImage?: ShareImage
   startDate?: string
   signupForm?: string
   status?: 'open' | 'closed' | 'over'
@@ -227,6 +243,7 @@ export type Page = {
     _type: 'image'
     _key: string
   }>
+  shareImage?: ShareImage
   content?: Array<
     | {
         children?: Array<{
@@ -570,6 +587,7 @@ export type Geopoint = {
 
 export type AllSanitySchemaTypes =
   | SanityImageAssetReference
+  | ShareImage
   | PageReference
   | EventReference
   | SiteInfo

@@ -1,5 +1,6 @@
 import {defineType, defineField} from 'sanity'
 import {linkFields} from '../components/link'
+import {shareImageField} from '../components/shareImage'
 
 export const siteInfoType = defineType({
   name: 'siteInfo',
@@ -14,6 +15,13 @@ export const siteInfoType = defineType({
       title: 'Page Name',
       type: 'string',
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      ...shareImageField,
+      name: 'defaultShareImage',
+      title: 'Default Share Image',
+      description:
+        'Used when a page or event has no share image of its own. Use a wide image (1200 x 630 works best).',
     }),
     defineField({
       title: 'Footer',

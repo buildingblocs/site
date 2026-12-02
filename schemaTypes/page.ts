@@ -1,5 +1,6 @@
 import {defineType, defineField} from 'sanity'
 import {customBlock} from '../components/block'
+import {shareImageField} from '../components/shareImage'
 
 const reservedSlugs = [
   'events',
@@ -34,6 +35,7 @@ export const pageType = defineType({
     defineField({
       name: 'desc',
       title: 'Description',
+      description: 'Also used as the preview text when the page is shared and in search results.',
       type: 'text',
     }),
     defineField({
@@ -106,6 +108,7 @@ export const pageType = defineType({
       of: [{type: 'image'}],
       hidden: ({document}) => !document?.useImageHero,
     }),
+    shareImageField,
     customBlock,
   ],
 })

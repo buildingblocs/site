@@ -1,5 +1,6 @@
 import { defineType, defineField } from "sanity";
 import { richTextBlock } from "../components/block";
+import { shareImageField } from "../components/shareImage";
 
 export const eventType = defineType({
     name: "event",
@@ -36,6 +37,7 @@ export const eventType = defineType({
             },
             validation: (Rule) => Rule.required()
         }),
+        shareImageField,
         defineField({
             name: "startDate",
             title: "Start Date",
