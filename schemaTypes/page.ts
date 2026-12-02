@@ -3,7 +3,6 @@ import {customBlock} from '../components/block'
 
 const reservedSlugs = [
   'events',
-  'partners',
   'past-years',
   '2017',
   '2018',

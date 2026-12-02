@@ -15,10 +15,10 @@
     "sanity"
   ],
   "dependencies": {
-    "@sanity/vision": "^6.15.0",
+    "@sanity/vision": "^6.26.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "sanity": "^6.15.0",
+    "sanity": "^6.26.0",
     "sanity-plugin-media": "^6.2.0",
     "sanity-plugin-singleton-management": "^1.1.1",
     "styled-components": "^6.5.3"
