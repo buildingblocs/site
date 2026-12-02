@@ -1,4 +1,29 @@
 import { defineField } from 'sanity'
+import { createLinkFields } from './link'
+
+// Text block whose links can point at a page/event (no slugs to remember) or an outside URL.
+export const richTextBlock = {
+    type: 'block',
+    marks: {
+        annotations: [
+            {
+                name: 'link',
+                type: 'object',
+                title: 'Link',
+                fields: [
+                    // Links made before internal links existed; only shown while one is still set.
+                    {
+                        name: 'href',
+                        type: 'url',
+                        title: 'Old link (replace using the fields below)',
+                        hidden: ({ value }: { value?: string }) => !value,
+                    },
+                    ...createLinkFields({ required: false }),
+                ],
+            },
+        ],
+    },
+};
 
 const blockImage = {
     type: 'image',
@@ -37,11 +62,14 @@ const blockImageCover = {
             type: 'string',
             validation: (Rule) => Rule.required()
         }),
+        // Links made before internal links existed; only shown while one is still set.
         defineField({
             name: 'link',
+            title: 'Old link (replace using the fields below)',
             type: 'url',
-            validation: (Rule) => Rule.required()
+            hidden: ({ value }) => !value
         }),
+        ...createLinkFields(),
         defineField({
             name: 'desc',
             title: 'Description',
@@ -78,7 +106,7 @@ const blockCta = {
             title: 'Primary Button',
             fields: [
                 { name: 'text', type: 'string' },
-                { name: 'link', type: 'url' }
+                ...createLinkFields({ required: false })
             ]
         },
         {
@@ -87,7 +115,7 @@ const blockCta = {
             title: 'Secondary Button',
             fields: [
                 { name: 'text', type: 'string' },
-                { name: 'link', type: 'url' }
+                ...createLinkFields({ required: false })
             ]
         }
     ]
@@ -122,7 +150,7 @@ export const customBlock = defineField({
     name: 'content',
     type: 'array',
     of: [
-        { type: 'block' },
+        richTextBlock,
         blockImage,
         blockImageCover,
         blockCta,
@@ -147,7 +175,7 @@ export const customBlock = defineField({
                                     title: 'Column Content',
                                     type: 'array',
                                     of: [
-                                        { type: 'block' },
+                                        richTextBlock,
                                         blockImage,
                                         blockImageCover,
                                         blockCta,

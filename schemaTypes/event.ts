@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { richTextBlock } from "../components/block";
 
 export const eventType = defineType({
     name: "event",
@@ -176,7 +177,7 @@ export const eventType = defineType({
             title: "Description",
             name: "description",
             type: "array",
-            of: [{ type: "block" }],
+            of: [richTextBlock],
             validation: (Rule) => Rule.required()
         }),
         defineField({
