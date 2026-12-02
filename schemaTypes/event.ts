@@ -5,6 +5,16 @@ export const eventType = defineType({
     name: "event",
     title: "Event",
     type: "document",
+    orderings: [
+        {
+            title: "Start Date, newest first",
+            name: "startDateDesc",
+            by: [{ field: "startDate", direction: "desc" }]
+        }
+    ],
+    preview: {
+        select: { title: "name", subtitle: "startDate" }
+    },
     fields: [
         defineField({
             name: "name",
@@ -24,6 +34,13 @@ export const eventType = defineType({
                     .replace(/\s+/g, "-")
                     .slice(0, 200)
             },
+            validation: (Rule) => Rule.required()
+        }),
+        defineField({
+            name: "startDate",
+            title: "Start Date",
+            type: "date",
+            description: "First day of the event. Events are listed newest first by this date.",
             validation: (Rule) => Rule.required()
         }),
         defineField({

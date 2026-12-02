@@ -546,6 +546,13 @@
         },
         "optional": true
       },
+      "startDate": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "signupForm": {
         "type": "objectAttribute",
         "value": {

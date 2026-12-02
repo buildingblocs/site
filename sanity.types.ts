@@ -111,6 +111,7 @@ export type Event = {
   _rev: string
   name?: string
   slug?: Slug
+  startDate?: string
   signupForm?: string
   status?: 'open' | 'closed' | 'over'
   links?: Array<{
