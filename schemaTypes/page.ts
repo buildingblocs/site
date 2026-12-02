@@ -20,10 +20,18 @@ export const pageType = defineType({
   title: 'Page',
   type: 'document',
   preview: {
-      select: {
-        title: 'title',
-        subtitle: 'parent.title'
+    select: {
+      title: 'title',
+      parent: 'parent.title',
+      grandparent: 'parent.parent.title',
+    },
+    // "About Us / Team", so editors can see where the page lives
+    prepare({title, parent, grandparent}: {title?: string; parent?: string; grandparent?: string}) {
+      return {
+        title,
+        subtitle: [grandparent, parent].filter(Boolean).join(' / ') || undefined,
       }
+    },
   },
   fields: [
     defineField({
@@ -43,6 +51,22 @@ export const pageType = defineType({
       title: 'Show List of Pages',
       description: 'Show list of pages in the directory rather than custom content. Note that this will replace the content field.',
       type: 'boolean',
+    }),
+    defineField({
+      name: 'docsMode',
+      title: 'Documentation section',
+      description:
+        'Tick this on the top page of a section (for example "December Conference"). It and every page inside it get a documentation layout: a sidebar listing the whole section, and Previous / Next links.',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'sidebarOrder',
+      title: 'Sidebar order',
+      description:
+        'Position among the pages in the same directory, in the sidebar and in directory lists: 1 comes first. Pages without a number come last, in their usual order.',
+      type: 'number',
+      validation: (Rule) => Rule.integer().min(0),
     }),
     defineField({
         name: 'parent',

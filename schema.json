@@ -1478,6 +1478,20 @@
         },
         "optional": true
       },
+      "docsMode": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
+      "sidebarOrder": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "number"
+        },
+        "optional": true
+      },
       "parent": {
         "type": "objectAttribute",
         "value": {

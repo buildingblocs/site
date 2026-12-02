@@ -232,6 +232,8 @@ export type Page = {
   title?: string
   desc?: string
   showList?: boolean
+  docsMode?: boolean
+  sidebarOrder?: number
   parent?: PageReference
   slug?: Slug
   useImageHero?: boolean
