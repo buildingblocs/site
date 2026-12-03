@@ -145,8 +145,22 @@ const blockPartners = {
     }
 };
 
-// Same rule as parseDatabaseId on the site: dashes removed, then a 32-character hex ID.
-const hasNotionId = (value?: string) => /[0-9a-f]{32}/i.test((value ?? '').replace(/-/g, ''))
+// Same rule as parseDatabaseId in apps/site/src/lib/team.ts: keep the two in step.
+// The ID ends the last path segment of a link ("Organisers-List-<id>"); "?v=..." is a view id.
+const ID_AT_END = /(?:^|[^0-9a-f])([0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
+const hasNotionId = (value?: string) => {
+    const text = (value ?? '').trim()
+    let segment = text
+    if (text.includes('/')) {
+        try {
+            const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`)
+            segment = url.pathname.split('/').filter(Boolean).pop() ?? ''
+        } catch {
+            return false
+        }
+    }
+    return ID_AT_END.test(segment)
+}
 
 const blockOurTeam = {
     type: 'object',

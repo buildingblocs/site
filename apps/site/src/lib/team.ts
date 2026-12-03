@@ -33,16 +33,22 @@ const COLUMNS = {
 } as const;
 
 // 32 hex characters, with or without UUID dashes, e.g. 3c17b3c1494a801a952dcb029c488e8c.
+// In a link it is the end of the last path segment ("Organisers-List-<id>"); "?v=..." is a view id.
+const ID_AT_END = /(?:^|[^0-9a-f])([0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
 export function parseDatabaseId(input: string): string | null {
-    let text = (input ?? "").trim();
-    try {
-        // In a pasted link only the path holds the database; "?v=..." is a view id of the same length.
-        text = new URL(text).pathname;
-    } catch {
-        // Not a link: a bare id.
+    const text = (input ?? "").trim();
+    let segment = text;
+    if (text.includes("/")) {
+        try {
+            const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`);
+            segment = url.pathname.split("/").filter(Boolean).pop() ?? "";
+        } catch {
+            return null;
+        }
     }
-    const runs = text.replace(/-/g, "").match(/[0-9a-f]{32}/gi);
-    return runs ? runs[runs.length - 1].toLowerCase() : null;
+    const match = segment.match(ID_AT_END);
+    return match ? match[1].replace(/-/g, "").toLowerCase() : null;
 }
 
 // Plain text of a column, whatever text-like type it is.
@@ -60,8 +66,12 @@ function text(prop: any): string {
     }
 }
 
+// Links are used as typed, except ones with a scheme that could run script (javascript:, data:...).
 function link(prop: any): string | null {
-    return text(prop).trim() || null;
+    const value = text(prop).trim();
+    const scheme = value.match(/^([a-z][a-z0-9+.-]*):/i)?.[1].toLowerCase();
+    if (scheme && !["http", "https", "mailto"].includes(scheme)) return null;
+    return value || null;
 }
 
 function names(prop: any): string[] {

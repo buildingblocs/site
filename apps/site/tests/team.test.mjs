@@ -25,6 +25,18 @@ test("parseDatabaseId takes the id from the link path, not the ?v= view id", () 
     const link = `https://www.notion.so/team/Organisers-List-${ID}?v=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`;
     assert.equal(parseDatabaseId(link), ID);
 });
+test("parseDatabaseId is not fooled by a title ending in hex or digits", () => {
+    assert.equal(parseDatabaseId(`https://www.notion.so/ws/Organiser-Database-${ID}?v=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`), ID);
+    assert.equal(parseDatabaseId(`https://www.notion.so/ws/BBCS-2026-${ID}`), ID);
+    assert.equal(parseDatabaseId(`https://www.notion.so/ws/Committee-${ID}`), ID);
+});
+test("parseDatabaseId reads a link pasted without https://", () => {
+    assert.equal(parseDatabaseId(`notion.so/ws/Organisers-${ID}?v=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`), ID);
+    assert.equal(parseDatabaseId(`www.notion.so/${ID}`), ID);
+});
+test("parseDatabaseId reads a dashed id at the end of a link", () => {
+    assert.equal(parseDatabaseId("https://www.notion.so/ws/Committee-3c17b3c1-494a-801a-952d-cb029c488e8c"), ID);
+});
 test("parseDatabaseId lowercases and trims", () => {
     assert.equal(parseDatabaseId(`  ${ID.toUpperCase()}  `), ID);
 });
@@ -57,6 +69,26 @@ test("toMember reads a full row", () => {
         linkedin: "https://linkedin.com/in/x",
         website: "https://a.com/; https://b.com",
     });
+});
+test("toMember drops links that could run script", () => {
+    const m = toMember(page({
+        Name: title("A"),
+        "GitHub Link (for website)": url("javascript:alert(1)"),
+        "Linkedin (for website)": richText(" JavaScript:alert(1)"),
+        "Personal Website (for website)": richText("data:text/html,hi"),
+    }));
+    assert.equal(m.github, null);
+    assert.equal(m.linkedin, null);
+    assert.equal(m.website, null);
+});
+test("toMember keeps web and scheme-less links as typed", () => {
+    const m = toMember(page({
+        Name: title("A"),
+        "GitHub Link (for website)": url("http://github.com/x"),
+        "Personal Website (for website)": richText("edmundlim.systems"),
+    }));
+    assert.equal(m.github, "http://github.com/x");
+    assert.equal(m.website, "edmundlim.systems");
 });
 test("toMember never copies other columns", () => {
     const m = toMember(page({ Name: title("A"), Email: richText("x@y.z"), "Discord ID": richText("1") }));
