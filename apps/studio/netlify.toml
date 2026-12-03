@@ -1,0 +1,11 @@
+[build]
+  command = "pnpm --filter studio build"
+  publish = "apps/studio/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

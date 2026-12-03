@@ -10,6 +10,7 @@
     "deploy-graphql": "sanity graphql deploy",
     "dev": "sanity dev",
     "start": "sanity start",
+    "test": "node --test tests/*.test.mjs",
     "typegen": "sanity schema extract --force && sanity typegen generate"
   },
   "keywords": [
