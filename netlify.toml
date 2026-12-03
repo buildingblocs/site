@@ -1,0 +1,8 @@
+# Netlify builds the Astro site from the repo root so pnpm installs the
+# whole workspace (the site depends on packages/sanity-types).
+[build]
+  command = "pnpm --filter site build"
+  publish = "apps/site/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
