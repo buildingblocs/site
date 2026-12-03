@@ -18,6 +18,12 @@ export default defineConfig({
         },
     ],
 
+    // Team photos come from Notion (expiring links) or wherever organisers host them;
+    // the build downloads them and serves its own copies.
+    image: {
+        remotePatterns: [{ protocol: "https" }],
+    },
+
     redirects: {
         "/past-years": "/about-us/archive",
     },

@@ -1,41 +1,44 @@
 ---
-import blank from "../../img/team/blank.webp";
-import {
-  GitHubLogoIcon,
-  LinkedInLogoIcon,
-  Link2Icon,
-  InstagramLogoIcon,
-} from "@radix-ui/react-icons";
-import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
-const {
-  name,
-  description,
-  githubLink,
-  inLink,
-  webLink,
-  lead,
-  imageSrc,
-  igLink,
-} = Astro.props;
-const images = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/img/team/*.webp"
-);
-const photo = images[imageSrc] ? images[imageSrc]() : blank;
+import { GitHubLogoIcon, LinkedInLogoIcon, Link2Icon } from "@radix-ui/react-icons";
+import type { TeamMember } from "@/lib/team";
+
+interface Props {
+    member: TeamMember;
+    // A getImage() result: the photo, already downloaded and resized by the build.
+    photo: { src: string; attributes: Record<string, any> };
+}
+
+const { member, photo } = Astro.props;
+
+const links = [
+    { href: member.github, label: "GitHub", Icon: GitHubLogoIcon },
+    { href: member.linkedin, label: "LinkedIn", Icon: LinkedInLogoIcon },
+    { href: member.website, label: "website", Icon: Link2Icon },
+].filter((l) => l.href);
 ---
-<div class="border rounded-lg shadow bg-slate-900 border-slate-700 flex flex-col h-96 w-72">
+
+<div class="border rounded-lg shadow bg-slate-900 border-slate-700 flex flex-col min-h-96 w-72 pb-5">
     <div class="flex h-12">
         <div class="flex-1">
-            {lead && <span class="ml-4 mt-3 inline-flex items-center rounded-md bg-orange-900 text-orange-300 px-2 py-1 text-xs font-medium ring-1 ring-inset ring-orange-700">Lead</span>}
+            {member.lead && <span class="ml-4 mt-3 inline-flex items-center rounded-md bg-orange-900 text-orange-300 px-2 py-1 text-xs font-medium ring-1 ring-inset ring-orange-700">Lead</span>}
         </div>
         <div class="flex gap-x-3 pt-4 pr-4">
-            {githubLink && <a href={githubLink}><GitHubLogoIcon className="w-5 h-5" /></a>}
-            {inLink && <a href={inLink}><LinkedInLogoIcon className="w-5 h-5" /></a>}
-            {webLink && <a href={webLink}><Link2Icon className="w-5 h-5" /></a>}
-            {igLink && <a href={igLink}><InstagramLogoIcon className="w-5 h-5" /></a>}
+            {links.map(({ href, label, Icon }) => (
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                    <Icon className="w-5 h-5" />
+                    <span class="sr-only">{member.name} {label === "website" ? "website" : `on ${label}`}</span>
+                </a>
+            ))}
         </div>
-    </div>        
-    <Image src={photo} alt="hi" class="w-32 h-32 mb-3 rounded-full shadow-lg self-center object-cover"/>
-    <h3 class="text-center font-semibold text-xl">{name}</h3>
-    <p class="text-center leading-5 text-sm mx-4 mt-1 text-slate-300">{description}</p>
+    </div>
+    <img src={photo.src} {...photo.attributes} alt={member.name} class="w-32 h-32 mb-3 rounded-full shadow-lg self-center object-cover" />
+    <h3 class="text-center font-semibold text-xl mx-4">{member.name}</h3>
+    {member.bio && <p class="text-center leading-5 text-sm mx-4 mt-1 text-slate-300 line-clamp-4 break-words">{member.bio}</p>}
+    {member.departments.length > 0 && (
+        <div class="flex flex-wrap justify-center gap-1.5 mx-4 mt-3">
+            {member.departments.map((d) => (
+                <span class="rounded-md bg-slate-800 text-slate-300 px-2 py-0.5 text-xs ring-1 ring-inset ring-slate-700">{d}</span>
+            ))}
+        </div>
+    )}
 </div>
