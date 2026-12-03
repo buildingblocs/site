@@ -6,7 +6,7 @@ import Autoplay from "embla-carousel-autoplay";
 // are optional. Importing this module more than once registers it only once.
 let carousels: EmblaCarouselType[] = [];
 
-document.addEventListener("astro:page-load", () => {
+function init() {
     carousels = Array.from(
         document.querySelectorAll<HTMLElement>("[data-carousel]"),
         (root) => {
@@ -27,7 +27,11 @@ document.addEventListener("astro:page-load", () => {
             return embla;
         },
     );
-});
+}
+
+// ClientRouter fires astro:page-load on every load. Without it (draft mode), initialise directly.
+document.addEventListener("astro:page-load", init);
+if (!document.querySelector('meta[name="astro-view-transitions-enabled"]')) init();
 
 // stop timers and observers before the old page is swapped out
 document.addEventListener("astro:before-swap", () => {

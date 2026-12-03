@@ -61,7 +61,7 @@ const isHome = Astro.url.pathname === "/";
         <Font cssVariable="--font-instrument" />
         <title>{fullTitle}</title>
         <LoadingIndicator color="#ffffff" />
-        <ClientRouter />
+        {!Astro.locals.draftMode && <ClientRouter />}
     </head>
     <!-- pt is marked impt else layout will shift on mobile nav opening?? -->
     <!-- <body class:list={["bg-slate-950", !isHome && "pt-24"]}> -->
