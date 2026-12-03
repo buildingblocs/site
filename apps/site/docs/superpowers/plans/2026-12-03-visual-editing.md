@@ -22,6 +22,8 @@
 - Sanity project `oovnxnpf`, dataset `production`.
 - Node 24 test runner loads `.ts` files directly, so files under test must not import `astro:*`, `sanity:*`, or use `import.meta.env`.
 - If pnpm refuses a new package because of `minimumReleaseAge`, add that exact version to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, following the existing entries.
+- Baseline of the public build's HTML file list: `/tmp/claude-1001/s/945346650809/scratchpad/baseline-files.txt` (made in Task 1 Step 1). "Diff against the baseline" means `(cd apps/site/dist && find . -type f -name '*.html' | sort) | diff /tmp/claude-1001/s/945346650809/scratchpad/baseline-files.txt -`.
+- The `sanity:client` default `apiVersion` is `v2023-08-24`, too old for `perspective: "drafts"`. The draft client and the enable route's client set `apiVersion: "2025-02-19"`. The public client is left alone.
 - Commits end with the session's attribution lines.
 
 ## Review Focus
@@ -113,7 +115,7 @@ test("memoizes once per key object", async () => {
   - Middleware, when `IS_PREVIEW` is set:
     - `locals.sanity = sanityClient.withConfig({ useCdn: false })`. This creates a new client per request, so `memoizeBy` memoizes per request only.
     - It sets `X-Robots-Tag: noindex` on the response.
-  - `getTeam` in `notion.ts` skips its module-level `Map` when `IS_PREVIEW` is set. Notion photo URLs expire after about an hour. `notion.ts` is under test, so take the flag as a parameter: `getTeam(input, { shared = true } = {})`. `ourTeam.astro` passes `{ shared: !IS_PREVIEW }`.
+  - `getTeam` in `notion.ts` gains `getTeam(input, { maxAgeMs = Infinity, now = Date.now } = {})`. An entry older than `maxAgeMs` is refetched. `ourTeam.astro` passes `{ maxAgeMs: IS_PREVIEW ? 30 * 60_000 : Infinity }`. Notion data isn't draft content, so a 30-minute cache is safe and stays under the photo URLs' roughly one-hour expiry. It also keeps the preview from fetching Notion and resizing every photo on each request. Add a test to `tests/notion.test.mjs` with a fake `now` and a stubbed loader, or a pure `isFresh(entry, maxAgeMs, now)` helper if stubbing the loader is awkward: an entry is reused before `maxAgeMs` and refetched after.
 
 - [ ] **Step 1: Write the failing test** `tests/route.test.mjs`:
 
@@ -149,8 +151,8 @@ test("unknown slug is null", () => assert.equal(findRoute(paths, { slug: "nope" 
   - `DRAFT_COOKIE = "bbcs-draft"`.
   - `draftCookieValue(token: string): string`, which is the HMAC-SHA256 hex digest of `"draft-mode"` keyed by `token`, using `node:crypto`.
   - `isDraftCookie(value: string | undefined, token: string | undefined): boolean`. It returns false when either argument is missing, and otherwise compares with `timingSafeEqual`. Both functions live in `draft.ts`.
-  - `stegaFilter(props: { sourcePath: Array<string | number>; filterDefault: (p: any) => boolean }): boolean` in `stega.ts`. It returns `props.filterDefault(props)` only when the last string segment of `sourcePath` matches `/^(title|name|desc|description|question|answer|label|message|text|details|excerpt|\w+Excerpt|timing|author|seeAllLabel)$/`. Otherwise it returns false. Before adding a key here, grep for where it's used and keep it only if it's display text.
-  - `src/preview/enable.ts` exports `GET`. It calls `validatePreviewUrl(clientWithToken, request.url)` from `@sanity/preview-url-secret`.
+  - `stegaFilter(props: { sourcePath: Array<string | number | { _key: string }>; filterDefault: (p: any) => boolean }): boolean` in `stega.ts`. It returns `props.filterDefault(props)` only when the last **string** segment of `sourcePath` (skip numbers and `{_key}` objects) matches `/^(title|name|desc|description|question|answer|label|message|text|details|excerpt|\w+Excerpt|timing|author|seeAllLabel)$/`. Otherwise it returns false. Before adding a key here, grep for where it's used and keep it only if it's display text.
+  - `src/preview/enable.ts` exports `GET`. It calls `validatePreviewUrl(sanityClient.withConfig({ token, apiVersion: "2025-02-19", useCdn: false }), request.url)` from `@sanity/preview-url-secret`.
     - If the secret is invalid, it returns 401.
     - If it's valid, it sets `DRAFT_COOKIE` to `draftCookieValue(token)` with the Global Constraints attributes, then redirects to `redirectTo`.
     - `astro.config.mjs` injects it at `/api/draft-mode/enable` only when `PREVIEW` is set, through a small inline integration that uses `injectRoute`. The file sits outside `src/pages`, so the static build never sees it.
@@ -159,6 +161,7 @@ test("unknown slug is null", () => assert.equal(findRoute(paths, { slug: "nope" 
     ```js
     sanityClient.withConfig({
         useCdn: false,
+        apiVersion: "2025-02-19",
         token,
         perspective: "drafts",
         stega: { enabled: true, studioUrl: "https://studio.buildingblocs.sg", filter: stegaFilter },
@@ -183,7 +186,7 @@ test("missing", () => { assert.ok(!isDraftCookie(undefined, "tok")); assert.ok(!
 // tests/stega.test.mjs
 import { stegaFilter } from "../src/lib/stega.ts";
 const f = (sourcePath) => stegaFilter({ sourcePath, filterDefault: () => true });
-test("encodes display text", () => { assert.ok(f(["title"])); assert.ok(f(["content", 0, "children", 1, "text"])); assert.ok(f(["excerpts", "openExcerpt"])); });
+test("encodes display text", () => { assert.ok(f(["title"])); assert.ok(f(["content", 0, "children", 1, "text"])); assert.ok(f(["excerpts", "openExcerpt"])); assert.ok(f(["content", { _key: "a" }, "children", { _key: "b" }, "text"])); });
 test("skips logic fields", () => { for (const p of [["slug", "current"], ["status"], ["fill"], ["tier"], ["databaseId"], ["externalLink"], ["_type"], ["startDate"], ["day"]]) assert.ok(!f(p), p.join(".")); });
 test("respects the default filter", () => assert.ok(!stegaFilter({ sourcePath: ["title"], filterDefault: () => false })));
 ```
@@ -191,15 +194,15 @@ test("respects the default filter", () => assert.ok(!stegaFilter({ sourcePath: [
 - [ ] **Step 2:** Run `pnpm --filter site test`. Expected: FAIL, because the modules are missing.
 - [ ] **Step 3:** Implement the files and changes above. Install `@sanity/preview-url-secret`.
 - [ ] **Step 4:** Run `pnpm --filter site test`. Expected: PASS.
-- [ ] **Step 5:** Run `pnpm --filter site build`. Then run `grep -rlP '[\x{200B}-\x{200D}\x{2060}\x{FEFF}]' apps/site/dist --include=*.html` and `grep -rl 'VisualEditing\|visual-editing' apps/site/dist`. Expected: no matches from either, and the HTML file list still matches the baseline.
-- [ ] **Step 6:** Start the preview dev server. Run `curl -s -b 'bbcs-draft=1' localhost:4321/ | grep -cP '[\x{200B}-\x{200D}]'`. Expected: `0`, because a forged cookie gets published content without stega.
+- [ ] **Step 5:** Run `pnpm --filter site build`. Then run `grep -rlP '[\x{200B}-\x{200D}\x{2060}\x{FEFF}]' apps/site/dist --include=*.html` and `grep -rl 'VisualEditing\|visual-editing' apps/site/dist --include=*.html` and `grep -rl '/.netlify/images' apps/site/dist`. Expected: no matches from any, and the HTML file list still matches the baseline.
+- [ ] **Step 6:** Start the preview dev server with `SANITY_API_READ_TOKEN=dummy`. Run `curl -s -b 'bbcs-draft=1' localhost:4321/ | grep -cP '[\x{200B}-\x{200D}]'`. Expected: `0`, because a forged cookie gets published content without stega. Positive control: with the cookie set to `draftCookieValue("dummy")` (compute it with `node -e`), the request must take the draft branch. A Sanity 401/invalid-token error in the server log is enough proof.
 - [ ] **Step 7:** Commit with `feat: draft mode with stega and overlays in preview`.
 
 ### Task 4: Studio Presentation and hosting config
 
 **Files:**
 - Create: `apps/studio/presentation/resolve.ts`, `apps/studio/presentation/pagePath.ts`, `apps/studio/tests/pagePath.test.mjs`, `apps/studio/netlify.toml`
-- Modify: `apps/studio/sanity.config.ts`, `apps/studio/package.json` (add `"test": "node --test tests/*.test.mjs"`), `.github/workflows/deploy-studio.yml`, root `netlify.toml`
+- Modify: `apps/studio/sanity.config.ts`, `apps/studio/package.json` (add `"test": "node --test tests/*.test.mjs"`), `.github/workflows/deploy-studio.yml`
 
 **Interfaces:**
 - Produces:
@@ -207,7 +210,7 @@ test("respects the default filter", () => assert.ok(!stegaFilter({ sourcePath: [
   - `resolve.ts` exports `resolve: PresentationPluginOptions["resolve"]` with:
     - `mainDocuments`: `/events/:slug` maps to `_type == "event" && slug.current in [$slug, "/" + $slug, $slug + "/", "/" + $slug + "/"]`.
     - `locations.event`: `/events/<trimmed slug>`.
-    - `locations.page`: selects `slug.current` plus `parent->slug.current` through 4 levels (`p1`–`p4`), and builds the href with `pagePath`.
+    - `locations.page`: selects `slug.current` plus parent slugs through 4 levels with dot paths (`p1: "parent.slug.current"`, `p2: "parent.parent.slug.current"`, …; preview `select` dereferences on its own; check against `DocumentLocationResolverObject` in `sanity/presentation`), and builds the href with `pagePath`.
     - `locations.siteInfo`: `{ title: "Every page", href: "/" }`.
   - `sanity.config.ts` adds `presentationTool` from `sanity/presentation`:
 
@@ -227,7 +230,6 @@ test("respects the default filter", () => assert.ok(!stegaFilter({ sourcePath: [
     [build]
       command = "pnpm --filter studio build"
       publish = "apps/studio/dist"
-      ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/studio packages pnpm-lock.yaml"
     [build.environment]
       NODE_VERSION = "24"
     [[redirects]]
@@ -236,7 +238,7 @@ test("respects the default filter", () => assert.ok(!stegaFilter({ sourcePath: [
       status = 200
     ```
 
-  - Root `netlify.toml` gains `ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/site packages pnpm-lock.yaml netlify.toml"`.
+  - No Netlify `ignore` commands anywhere: they run on build-hook deploys too (same commit → cancelled), which would stop the Notion button and publish webhooks from updating the site.
   - `deploy-studio.yml` passes `SANITY_STUDIO_PREVIEW_URL: https://preview.buildingblocs.sg` on the deploy step.
 
 - [ ] **Step 1: Write the failing test** `apps/studio/tests/pagePath.test.mjs`:
@@ -274,12 +276,18 @@ The guide lists the user's one-time steps, word for word:
 - **Local dev:** `SANITY_PREVIEW=true SANITY_API_READ_TOKEN=… pnpm dev:site` plus `pnpm dev:studio`, then open Presentation at `localhost:3333`.
 
 - [ ] **Step 1:** Write the guide.
-- [ ] **Step 2: Local end-to-end check.** This needs a Viewer token from the user; ask for it. Run the site and the studio locally and use Playwright on Presentation.
-  - Edit a page title, a rich-text block, an event detail and a nav label, without publishing. Each must show in the preview.
-  - Clicking each must focus the right field.
-  - Then run `curl` with no cookie against the same server for the same page. Expected: published text and no stega characters.
-  - Then run a whole-page check in draft mode: `document.querySelectorAll('*')` attributes (`href`, `class`, `content`) must contain no stega characters.
-  - Render a page with each route type: docs mode, an event with sponsors, directions, links, and Our Team.
-  - Navigate to a second page inside the Presentation iframe using the site's own links (`ClientRouter`), then edit a field. The preview must still refresh, and Presentation's URL bar must follow the navigation.
+- [ ] **Step 2: Local end-to-end check.** Ask the user to:
+  - write a Viewer token into `apps/site/.env` as `SANITY_API_READ_TOKEN=…` themselves, not paste it into the chat (`.env` is gitignored);
+  - make one unpublished edit each to a page title, an event detail, and a nav label, and say which ones.
+
+  Then, against `SANITY_PREVIEW=true pnpm --filter site dev`:
+  - With the cookie set to `draftCookieValue(token)`, computed with `node -e` from `.env`, the page shows the draft text with stega.
+  - The same URL without the cookie, on the same running server straight after, shows the published text and no stega.
+  - With the cookie, run a Playwright scan: no `href`, `class` or `content` attribute and nothing in `<head>` contains stega characters.
+  - With the cookie, each route type renders: docs mode, an event with sponsors, directions, links, and the Our Team page. The Our Team page answers in under 10 s on a second request.
 - [ ] **Step 3:** Commit with `docs: visual editing setup guide`.
-- [ ] **Step 4: After the user deploys.** On the real domains, Presentation must show drafts in Safari, and logging into `studio.buildingblocs.sg` must work in Safari. Ask the user to confirm both.
+- [ ] **Step 4: After the user deploys, ask them to check these by hand:**
+  - Logging into `studio.buildingblocs.sg` works in Safari.
+  - Presentation shows drafts in Safari and Chrome.
+  - Clicking text focuses the right field.
+  - Navigating inside the preview with the site's links keeps refreshing on edits, and Presentation's URL follows.

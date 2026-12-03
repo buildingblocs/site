@@ -11,7 +11,7 @@ Editors currently publish in Sanity and then wait for the static Netlify build t
 
 ## Non-goals
 - Changing the public site's rendering: it stays fully static, built by Netlify as today.
-- Live preview of the Notion-backed "Our Team" block's data (it's not Sanity content). It must still render in preview, but showing current Notion data is enough.
+- Live preview of the Notion-backed "Our Team" block's data (it's not Sanity content). It must still render in preview; Notion data cached for up to 30 minutes is enough.
 - Content releases / scheduled publishing, comments, or any new editor workflow beyond Presentation.
 
 ## Anti-goals
@@ -79,7 +79,7 @@ Netlify looks for `netlify.toml` in the package directory, then base directory, 
 - **Public site:** unchanged, root `netlify.toml`.
 - **Preview site:** same root `netlify.toml`; differs only by env vars set in the Netlify UI (env vars merge from the UI).
 - **Studio site:** package directory `apps/studio` (UI setting) with its own `apps/studio/netlify.toml`: `pnpm --filter studio build`, publish `apps/studio/dist`, SPA rewrite `/* → /index.html 200`. Paths are relative to the repo root. Check the first build log that this file, not the root one, was used.
-- Each config gets a build `ignore` command so a site only rebuilds when its own inputs change (site: `apps/site`, `packages`, lockfile; studio: `apps/studio`, `packages`, lockfile).
+- No build `ignore` commands: Netlify runs them on build-hook deploys too, which would cancel the Notion button's and publish webhooks' deploys.
 
 One-time manual steps for the user (the builder writes them down precisely):
 - Create the two Netlify sites and their env vars; add the two DNS records. Preview env: `SANITY_PREVIEW=true`, `SANITY_API_READ_TOKEN`, and the Notion token (Our Team now fetches from Notion on each request, at runtime). Studio env: `SANITY_STUDIO_PREVIEW_URL`.
