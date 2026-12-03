@@ -68,9 +68,6 @@ export async function photoIsReachable(url: string, fetchFn: typeof fetch = fetc
     }
 }
 
-function token(): string | undefined {
-    return (import.meta as any).env?.NOTION_TOKEN ?? process.env.NOTION_TOKEN;
-}
 
 // The preview site doesn't download photos to check them: that took ~10 s for a full team and
 // could time out a Netlify function. Netlify's image service fetches each photo itself when the
@@ -86,12 +83,11 @@ export async function photoLooksUsable(url: string): Promise<boolean> {
 
 export type ResolvedMember = TeamMember & { photoOk: boolean };
 
-async function fetchMembers(input: string): Promise<TeamMember[]> {
+async function fetchMembers(input: string, auth: string | undefined): Promise<TeamMember[]> {
     const databaseId = parseDatabaseId(input);
     if (!databaseId) {
         throw new Error(`Our Team block: "${input}" is not a Notion database ID or link.`);
     }
-    const auth = token();
     if (!auth) {
         throw new Error(`Our Team block needs NOTION_TOKEN to read Notion database ${databaseId}. Set it in Netlify (or your shell for local builds).`);
     }
@@ -132,9 +128,13 @@ export function getTeam(
     {
         maxAgeMs = Infinity,
         now = Date.now,
-        load = fetchMembers,
+        token,
+        load = (id: string) => fetchMembers(id, token),
         checkPhoto = photoIsReachable,
     }: {
+        // Passed in by the caller from astro:env, never read here: reading it from
+        // import.meta.env would copy the token into the server bundle.
+        token?: string;
         maxAgeMs?: number;
         now?: () => number;
         load?: (input: string) => Promise<TeamMember[]>;

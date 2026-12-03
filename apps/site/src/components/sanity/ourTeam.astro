@@ -4,6 +4,7 @@ import Card from "@/components/team/card.astro";
 import blank from "@/img/team/blank.webp";
 import { getTeam, photoIsReachable, photoLooksUsable } from "@/lib/notion";
 import { IS_PREVIEW } from "@/lib/preview";
+import { NOTION_TOKEN } from "astro:env/server";
 
 interface Props {
     node: { databaseId?: string };
@@ -13,6 +14,7 @@ const { node } = Astro.props;
 
 // Fetched from Notion at build time; fails the build with a clear message if it can't.
 const team = await getTeam(node?.databaseId ?? "", {
+    token: NOTION_TOKEN,
     maxAgeMs: IS_PREVIEW ? 30 * 60_000 : Infinity,
     checkPhoto: IS_PREVIEW ? photoLooksUsable : photoIsReachable,
 });

@@ -29,6 +29,7 @@ export default defineConfig({
         schema: {
             SANITY_PREVIEW: envField.boolean({ context: "server", access: "public", default: false }),
             SANITY_API_READ_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
+            NOTION_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
         },
     },
 
