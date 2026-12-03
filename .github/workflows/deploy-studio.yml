@@ -3,7 +3,12 @@ name: Deploy Studio
 on:
   push:
     branches:
-      - master
+      - main
+    paths:
+      - apps/studio/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/deploy-studio.yml
   workflow_dispatch:
 
 jobs:
@@ -31,4 +36,4 @@ jobs:
       - name: Deploy to Sanity
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
-        run: pnpm run deploy
+        run: pnpm --filter studio run deploy
