@@ -357,6 +357,11 @@ export type Page = {
         _key: string
       }
     | {
+        databaseId?: string
+        _type: 'ourTeam'
+        _key: string
+      }
+    | {
         columns?: Array<{
           content?: Array<
             | {
@@ -428,6 +433,11 @@ export type Page = {
             | {
                 eventRef?: EventReference
                 _type: 'partnersBlock'
+                _key: string
+              }
+            | {
+                databaseId?: string
+                _type: 'ourTeam'
                 _key: string
               }
           >

@@ -145,6 +145,35 @@ const blockPartners = {
     }
 };
 
+// Same rule as parseDatabaseId on the site: dashes removed, then a 32-character hex ID.
+const hasNotionId = (value?: string) => /[0-9a-f]{32}/i.test((value ?? '').replace(/-/g, ''))
+
+const blockOurTeam = {
+    type: 'object',
+    name: 'ourTeam',
+    title: 'Our Team',
+    fields: [
+        defineField({
+            name: 'databaseId',
+            title: 'Notion database ID or link',
+            type: 'string',
+            description: 'Paste the link to the original Organisers database in Notion (not a linked view). Ticking "Hide on site" in Notion hides a person.',
+            validation: (Rule) =>
+                Rule.required().custom((value?: string) =>
+                    !value || hasNotionId(value) ? true : 'This does not look like a Notion database ID or link.'
+                )
+        })
+    ],
+    preview: {
+        select: {
+            databaseId: 'databaseId'
+        },
+        prepare({ databaseId }: { databaseId?: string }) {
+            return { title: 'Our Team', subtitle: databaseId || 'No database set' }
+        }
+    }
+};
+
 export const customBlock = defineField({
     title: 'Content',
     name: 'content',
@@ -155,6 +184,7 @@ export const customBlock = defineField({
         blockImageCover,
         blockCta,
         blockPartners,
+        blockOurTeam,
         {
             type: 'object',
             name: 'columnLayout',
@@ -179,7 +209,8 @@ export const customBlock = defineField({
                                         blockImage,
                                         blockImageCover,
                                         blockCta,
-                                        blockPartners
+                                        blockPartners,
+                                        blockOurTeam
                                     ],
                                 })
                             ],
