@@ -63,8 +63,7 @@ test("toMember reads a full row", () => {
         photoUrl: "https://s3/x.jpg",
         bio: "Hi, I code",
         departments: ["Dev", "HR Lead"],
-        lead: true,
-        oic: false,
+        role: "Lead",
         github: "github.com/PhyoTP",
         linkedin: "https://linkedin.com/in/x",
         website: "https://a.com/; https://b.com",
@@ -92,7 +91,7 @@ test("toMember keeps web and scheme-less links as typed", () => {
 });
 test("toMember never copies other columns", () => {
     const m = toMember(page({ Name: title("A"), Email: richText("x@y.z"), "Discord ID": richText("1") }));
-    assert.deepEqual(Object.keys(m).sort(), ["bio", "departments", "github", "id", "lead", "linkedin", "name", "oic", "photoUrl", "website"]);
+    assert.deepEqual(Object.keys(m).sort(), ["bio", "departments", "github", "id", "linkedin", "name", "photoUrl", "role", "website"]);
 });
 test("toMember reads external photos and no photo", () => {
     assert.equal(toMember(page({ Name: title("A"), Photo: files({ type: "external", name: "b", external: { url: "https://e/b.png" } }) })).photoUrl, "https://e/b.png");
@@ -101,12 +100,15 @@ test("toMember reads external photos and no photo", () => {
 test("toMember accepts Departments as a single select", () => {
     const m = toMember(page({ Name: title("A"), Departments: select("Admin Lead") }));
     assert.deepEqual(m.departments, ["Admin Lead"]);
-    assert.equal(m.lead, true);
+    assert.equal(m.role, "Lead");
 });
-test("toMember marks OIC and lead together", () => {
-    const m = toMember(page({ Name: title("A"), Departments: multi("OIC", "QA Lead") }));
-    assert.equal(m.oic, true);
-    assert.equal(m.lead, true);
+test("toMember gives the highest role: OIC over Exco over Lead", () => {
+    const role = (...d) => toMember(page({ Name: title("A"), Departments: multi(...d) })).role;
+    assert.equal(role("OIC", "QA Lead"), "OIC");
+    assert.equal(role("Dev", "Exco", "Outreach Lead"), "Exco");
+    assert.equal(role("Admin", "Exco"), "Exco");
+    assert.equal(role("Media Lead"), "Lead");
+    assert.equal(role("Dev", "QA"), null);
 });
 test("toMember skips hidden rows", () => {
     assert.equal(toMember(page({ Name: title("A"), "Hide on site": checkbox(true) })), null);
@@ -115,7 +117,7 @@ test("toMember skips hidden rows", () => {
 });
 test("toMember leaves missing columns blank", () => {
     assert.deepEqual(toMember(page({ Name: title("A") })), {
-        id: "p1", name: "A", photoUrl: null, bio: "", departments: [], lead: false, oic: false,
+        id: "p1", name: "A", photoUrl: null, bio: "", departments: [], role: null,
         github: null, linkedin: null, website: null,
     });
 });
@@ -125,10 +127,10 @@ test("toMember skips rows without a name", () => {
     assert.equal(toMember(page({})), null);
 });
 
-const m = (name, extra = {}) => ({ id: name, name, photoUrl: null, bio: "", departments: [], lead: false, oic: false, github: null, linkedin: null, website: null, ...extra });
-test("sortMembers puts OICs, then leads, then everyone A-Z", () => {
-    const input = [m("Zed"), m("Amy"), m("Bob", { lead: true }), m("Cat", { oic: true }), m("Ann", { oic: true, lead: true })];
+const m = (name, extra = {}) => ({ id: name, name, photoUrl: null, bio: "", departments: [], role: null, github: null, linkedin: null, website: null, ...extra });
+test("sortMembers puts OICs, then Exco, then leads, then everyone A-Z", () => {
+    const input = [m("Zed"), m("Amy"), m("Bob", { role: "Lead" }), m("Dan", { role: "Exco" }), m("Cat", { role: "OIC" }), m("Ann", { role: "OIC" }), m("Ben", { role: "Exco" })];
     const before = input.map((x) => x.name);
-    assert.deepEqual(sortMembers(input).map((x) => x.name), ["Ann", "Cat", "Bob", "Amy", "Zed"]);
+    assert.deepEqual(sortMembers(input).map((x) => x.name), ["Ann", "Cat", "Ben", "Dan", "Bob", "Amy", "Zed"]);
     assert.deepEqual(input.map((x) => x.name), before);
 });

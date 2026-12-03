@@ -7,12 +7,16 @@ export interface TeamMember {
     photoUrl: string | null;
     bio: string;
     departments: string[];
-    lead: boolean;
-    oic: boolean;
+    // Highest leadership role from Departments, shown as the card's badge.
+    role: Role | null;
     github: string | null;
     linkedin: string | null;
     website: string | null;
 }
+
+// Leadership roles, highest first.
+export const ROLES = ["OIC", "Exco", "Lead"] as const;
+export type Role = (typeof ROLES)[number];
 
 // The minimum we use of a Notion page object.
 export interface NotionPage {
@@ -92,6 +96,15 @@ function photo(prop: any): string | null {
     return (file.type === "external" ? file.external?.url : file.file?.url) ?? null;
 }
 
+// "OIC" and "Exco" are departments of their own; any department ending in "Lead" is a lead.
+function roleOf(departments: string[]): Role | null {
+    const d = departments.map((name) => name.trim());
+    if (d.includes("OIC")) return "OIC";
+    if (d.includes("Exco")) return "Exco";
+    if (d.some((name) => name.endsWith("Lead"))) return "Lead";
+    return null;
+}
+
 export function toMember(page: NotionPage): TeamMember | null {
     const p = page.properties ?? {};
     const name = text(p[COLUMNS.name]).trim();
@@ -104,16 +117,15 @@ export function toMember(page: NotionPage): TeamMember | null {
         photoUrl: photo(p[COLUMNS.photo]),
         bio: text(p[COLUMNS.bio]).trim(),
         departments,
-        lead: departments.some((d) => d.trim().endsWith("Lead")),
-        oic: departments.some((d) => d.trim() === "OIC"),
+        role: roleOf(departments),
         github: link(p[COLUMNS.github]),
         linkedin: link(p[COLUMNS.linkedin]),
         website: link(p[COLUMNS.website]),
     };
 }
 
-// OICs first, then leads, then everyone else; A-Z within each group.
+// OICs first, then Exco, then leads, then everyone else; A-Z within each group.
 export function sortMembers(members: TeamMember[]): TeamMember[] {
-    const rank = (m: TeamMember) => (m.oic ? 0 : m.lead ? 1 : 2);
+    const rank = (m: TeamMember) => (m.role ? ROLES.indexOf(m.role) : ROLES.length);
     return [...members].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 }
