@@ -5,7 +5,7 @@ import { Image } from "astro:assets";
 import { buildFooterPageLinks } from "@/lib/pages";
 import { getSiteData } from "@/lib/site";
 
-const { pages, events, siteInfo } = await getSiteData();
+const { pages, events, siteInfo } = await getSiteData(Astro.locals.sanity);
 const social = siteInfo?.social;
 
 const { standaloneLinks: finalStandaloneLinks, sections } =

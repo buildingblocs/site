@@ -1,16 +1,17 @@
-import { sanityClient } from "sanity:client";
+import type { SanityClient } from "@sanity/client";
 import type { SanityImageSource } from "@sanity/image-url";
 import type { Event, SiteInfo } from "@bbcs/sanity-types";
 import { EVENT_ORDER } from "@/lib/events";
-import { cached, trimSlug } from "@/lib/utils";
+import { cached } from "@/lib/cache";
+import { trimSlug } from "@/lib/utils";
 import type { SanityPage } from "@/lib/pages";
 
 export type SiteEvent = Pick<Event, "_id" | "name" | "excerpts" | "status" | "slug">;
 
 // Everything the layout, footer and link resolver need, in one request. Pages come without
 // their content, which only the page routes load (see fetchRawPages).
-export const getSiteData = cached(async () => {
-    const data = await sanityClient.fetch<{
+export const getSiteData = cached(async (client) => {
+    const data = await client.fetch<{
         pages: SanityPage[] | null;
         events: SiteEvent[] | null;
         siteInfo: {

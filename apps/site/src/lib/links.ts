@@ -1,6 +1,7 @@
+import type { SanityClient } from "@sanity/client";
 import { computePagePathsAndHierarchy } from "@/lib/pages";
 import { getSiteData } from "@/lib/site";
-import { cached } from "@/lib/utils";
+import { cached } from "@/lib/cache";
 
 // What a link looks like in the CMS. `href` (rich text) and `link` (buttons, image
 // covers) are the older single-URL fields, still honoured for content not yet re-linked.
@@ -17,8 +18,8 @@ export type ResolvedLink = { href: string; external: boolean };
 const SITE_HOST = new URL(import.meta.env.SITE ?? "https://buildingblocs.sg").hostname;
 
 // document id -> URL, for every page and event
-const getTargets = cached(async () => {
-    const { pages, events } = await getSiteData();
+const getTargets = cached(async (client) => {
+    const { pages, events } = await getSiteData(client);
     const map = new Map<string, string>();
 
     const { pagePaths } = computePagePathsAndHierarchy(pages);
@@ -41,8 +42,8 @@ export function isExternalUrl(href: string): boolean {
 
 // Returns a function that turns a CMS link into a URL, or null when it has nowhere to go
 // (empty, or pointing at a page that has since been deleted).
-export async function getLinkResolver() {
-    const map = await getTargets();
+export async function getLinkResolver(client: SanityClient) {
+    const map = await getTargets(client);
 
     return (value: LinkValue | string | null | undefined): ResolvedLink | null => {
         if (!value) return null;

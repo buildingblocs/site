@@ -1,4 +1,5 @@
 ---
+import { sanityClient } from "sanity:client";
 import Layout from "src/layout.astro";
 import UniversalDirections from "@/components/eventpage/UniversalDirections";
 import { getEventPaths, type EventPage } from "@/lib/events";
@@ -8,7 +9,7 @@ interface Props {
 }
 
 export async function getStaticPaths() {
-    return getEventPaths();
+    return getEventPaths(sanityClient);
 }
 
 const { pageData } = Astro.props;

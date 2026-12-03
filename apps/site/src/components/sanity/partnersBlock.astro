@@ -18,7 +18,7 @@ const current = (node?.eventRef?.sponsors ?? []).flatMap((s) =>
     s?.sponsor ? [s.sponsor] : [],
 );
 const currentIds = new Set(current.map((s) => s._id));
-const past = (await getAllSponsors()).filter((s) => !currentIds.has(s._id));
+const past = (await getAllSponsors(Astro.locals.sanity)).filter((s) => !currentIds.has(s._id));
 
 const groups = [
     { title: "", sponsors: current },

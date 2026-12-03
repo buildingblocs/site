@@ -15,7 +15,7 @@ interface Props {
 
 const { node } = Astro.props;
 
-const resolve = await getLinkResolver();
+const resolve = await getLinkResolver(Astro.locals.sanity);
 
 // a button needs both a label and somewhere to go
 const buttons = [

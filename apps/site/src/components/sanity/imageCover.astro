@@ -4,7 +4,7 @@ import SanityImage from "@/components/sanity/Image.astro";
 import { getLinkResolver } from "@/lib/links";
 import { ExternalLinkIcon } from "@radix-ui/react-icons";
 
-const link = (await getLinkResolver())(node);
+const link = (await getLinkResolver(Astro.locals.sanity))(node);
 ---
 
 <a href={link?.href} class="relative group block w-full">

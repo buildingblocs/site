@@ -1,16 +1,17 @@
+import type { SanityClient } from "@sanity/client";
 import { buildNavMenu, type NavMenuItem } from "@/lib/nav";
 import { getLinkResolver } from "@/lib/links";
 import { computePagePathsAndHierarchy, getDirectChildren } from "@/lib/pages";
 import { getSiteData } from "@/lib/site";
 
 // The navbar menu as set up under Site Information in the CMS.
-export async function getNavMenu(): Promise<NavMenuItem[]> {
-    const { pages, events, siteInfo } = await getSiteData();
+export async function getNavMenu(client: SanityClient): Promise<NavMenuItem[]> {
+    const { pages, events, siteInfo } = await getSiteData(client);
     const { pageMap, pagePaths } = computePagePathsAndHierarchy(pages);
     const href = (id: string) => `/${pagePaths.get(id) ?? ""}`;
 
     return buildNavMenu(siteInfo?.nav?.items, {
-        resolve: await getLinkResolver(),
+        resolve: await getLinkResolver(client),
         events,
         getPage: (id) => {
             const page = pageMap.get(id);

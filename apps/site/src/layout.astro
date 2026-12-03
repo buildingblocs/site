@@ -14,12 +14,12 @@ import { getNavMenu } from "@/lib/menu";
 import { imageUrlFor } from "@/lib/image";
 
 const { title, showInfo, desc, breadcrumbs, image } = Astro.props;
-const site = await getSiteData();
+const site = await getSiteData(Astro.locals.sanity);
 const { banner, featured } = site.siteInfo?.nav ?? {};
-const nav = { menu: await getNavMenu(), siteInfo: { nav: { banner, featured } } };
+const nav = { menu: await getNavMenu(Astro.locals.sanity), siteInfo: { nav: { banner, featured } } };
 const defaultShareImage = site.siteInfo?.defaultShareImage;
 
-const featuredLink = (await getLinkResolver())(nav.siteInfo?.nav?.featured);
+const featuredLink = (await getLinkResolver(Astro.locals.sanity))(nav.siteInfo?.nav?.featured);
 
 // Link previews need an absolute JPG/PNG, not the WebP the site normally serves.
 const shareImage = image?.asset ? image : defaultShareImage?.asset ? defaultShareImage : undefined;

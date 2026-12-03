@@ -3,7 +3,7 @@ import Layout from "../../layout.astro";
 import MainDirectory from "@/components/directory/main.astro";
 import { getEvents } from "@/lib/events";
 
-const pages = (await getEvents()).map((event) => ({
+const pages = (await getEvents(Astro.locals.sanity)).map((event) => ({
     ...event,
     slug: { current: `/events/${event.slug.current}` },
 }));

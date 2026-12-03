@@ -3,7 +3,7 @@ import { getLinkResolver } from "@/lib/links";
 import ExternalIcon from "@/components/sanity/externalIcon.astro";
 
 const { node } = Astro.props;
-const link = (await getLinkResolver())(node.markDef);
+const link = (await getLinkResolver(Astro.locals.sanity))(node.markDef);
 ---
 
 {link ? (

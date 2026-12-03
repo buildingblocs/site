@@ -1,5 +1,6 @@
-import { sanityClient } from "sanity:client";
-import { cached, trimSlug } from "@/lib/utils";
+import type { SanityClient } from "@sanity/client";
+import { cached } from "@/lib/cache";
+import { trimSlug } from "@/lib/utils";
 
 export type SanityPage = {
     _id: string;
@@ -43,7 +44,7 @@ export interface FooterSection {
 }
 
 // Full pages, with content. Only the page routes need this.
-export const fetchRawPages = cached(async (): Promise<SanityPage[]> => {
+export const fetchRawPages = cached(async (client): Promise<SanityPage[]> => {
     // A partnersBlock only stores a reference to an event; load that event's sponsors.
     const partnersBlock = `_type == "partnersBlock" => {
         ...,
@@ -63,7 +64,7 @@ export const fetchRawPages = cached(async (): Promise<SanityPage[]> => {
         }
     }`;
 
-    const rawPages = await sanityClient.fetch<SanityPage[]>(`
+    const rawPages = await client.fetch<SanityPage[]>(`
         *[_type == "page"]{
             ...,
             content[]{
@@ -83,6 +84,14 @@ export const fetchRawPages = cached(async (): Promise<SanityPage[]> => {
     `);
     return rawPages || [];
 });
+
+export interface PageRouteProps {
+    pageData: SanityPage;
+    breadcrumbs: PageBreadcrumb[];
+    childPages: ChildPageSummary[];
+    docs: DocsSection | null;
+    currentUrl: string;
+}
 
 export function buildPageMap(pages: SanityPage[]): Map<string, SanityPage> {
     return new Map(pages.map((page) => [page._id, page]));
@@ -275,4 +284,43 @@ export function getDocsSection(
     walk(root);
 
     return { root, flat };
+}
+
+export async function pageRoutes(
+    client: SanityClient,
+): Promise<Array<{ params: { slug: string | undefined }; props: PageRouteProps }>> {
+    const rawPages = await fetchRawPages(client);
+
+    if (!rawPages || rawPages.length === 0) {
+        return [];
+    }
+
+    const { pagePaths, pageHierarchy } = computePagePathsAndHierarchy(rawPages);
+
+    return rawPages.map((page) => {
+        const fullPath = pagePaths.get(page._id) || "";
+        const paramSlug = fullPath === "" ? undefined : fullPath;
+
+        const breadcrumbs = getBreadcrumbsForPage(page, pageHierarchy, pagePaths);
+        const docs = getDocsSection(page, pageHierarchy, rawPages, pagePaths);
+        // the top of a documentation section lists its pages when it has no content of its own
+        const childPages = getChildPagesForPage(
+            docs && page.docsMode ? { ...page, showList: true } : page,
+            rawPages,
+            pagePaths,
+        );
+
+        return {
+            params: {
+                slug: paramSlug,
+            },
+            props: {
+                pageData: page,
+                breadcrumbs,
+                childPages,
+                docs,
+                currentUrl: `/${fullPath}`,
+            },
+        };
+    });
 }

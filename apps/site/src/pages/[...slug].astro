@@ -1,4 +1,5 @@
 ---
+import { sanityClient } from "sanity:client";
 import Layout from "../layout.astro";
 import Embla from "../components/index/embla.astro";
 import MainDirectory from "@/components/directory/main.astro";
@@ -9,61 +10,16 @@ import ColumnLayout from "@/components/sanity/columnLayout.astro";
 import { sharedBlocks, sharedMarks } from "@/components/sanity/blocks";
 import SanityImage from "@/components/sanity/Image.astro";
 import {
-    fetchRawPages,
-    computePagePathsAndHierarchy,
-    getBreadcrumbsForPage,
-    getDocsSection,
-    getChildPagesForPage,
+    pageRoutes,
+    type PageRouteProps,
     type SanityPage,
-    type PageBreadcrumb,
-    type ChildPageSummary,
-    type DocsSection,
 } from "@/lib/pages";
 
 export async function getStaticPaths() {
-    const rawPages = await fetchRawPages();
-
-    if (!rawPages || rawPages.length === 0) {
-        return [];
-    }
-
-    const { pagePaths, pageHierarchy } = computePagePathsAndHierarchy(rawPages);
-
-    return rawPages.map((page) => {
-        const fullPath = pagePaths.get(page._id) || "";
-        const paramSlug = fullPath === "" ? undefined : fullPath;
-
-        const breadcrumbs = getBreadcrumbsForPage(page, pageHierarchy, pagePaths);
-        const docs = getDocsSection(page, pageHierarchy, rawPages, pagePaths);
-        // the top of a documentation section lists its pages when it has no content of its own
-        const childPages = getChildPagesForPage(
-            docs && page.docsMode ? { ...page, showList: true } : page,
-            rawPages,
-            pagePaths,
-        );
-
-        return {
-            params: {
-                slug: paramSlug,
-            },
-            props: {
-                pageData: page,
-                breadcrumbs,
-                childPages,
-                docs,
-                currentUrl: `/${fullPath}`,
-            },
-        };
-    });
+    return pageRoutes(sanityClient);
 }
 
-interface Props {
-    pageData: SanityPage;
-    breadcrumbs: PageBreadcrumb[];
-    childPages: ChildPageSummary[];
-    docs: DocsSection | null;
-    currentUrl: string;
-}
+type Props = PageRouteProps;
 
 const { pageData, breadcrumbs, childPages, docs, currentUrl } = Astro.props;
 
