@@ -1,6 +1,7 @@
 // Reads the organisers database from Notion at build time.
 // Relative imports only, so the tests can load this file straight into Node.
 import { Client } from "@notionhq/client";
+import sharp from "sharp";
 import { parseDatabaseId, sortMembers, toMember } from "./team.ts";
 import type { NotionPage, TeamMember } from "./team.ts";
 
@@ -35,13 +36,33 @@ export async function fetchAllRows(client: NotionLike, databaseId: string): Prom
     return rows;
 }
 
-// A broken photo link should show the blank photo, not fail the whole deploy.
+// Image formats the build can convert. sharp reports AVIF as "heif" with av1 compression;
+// other HEIF (iPhone HEIC photos) can't be converted here.
+const CONVERTIBLE = new Set(["jpeg", "png", "webp", "gif", "tiff", "svg"]);
+
+// A photo that can't be used should show the blank photo, not fail the whole deploy.
+// Astro downloads and converts the photo again later in the build, where errors can't be caught,
+// so check here everything that would fail there: https only (every redirect too), and a format it converts.
 export async function photoIsReachable(url: string, fetchFn: typeof fetch = fetch): Promise<boolean> {
     try {
-        // GET, because some hosts refuse HEAD.
-        const response = await fetchFn(url);
-        await response.body?.cancel();
-        return response.ok && (response.headers.get("content-type") ?? "").startsWith("image/");
+        let current = url;
+        for (let hops = 0; hops < 5; hops++) {
+            if (new URL(current).protocol !== "https:") return false;
+            const response = await fetchFn(current, { redirect: "manual" });
+            const location = response.headers.get("location");
+            if (response.status >= 300 && response.status < 400 && location) {
+                await response.body?.cancel();
+                current = new URL(location, current).href;
+                continue;
+            }
+            if (!response.ok || !(response.headers.get("content-type") ?? "").startsWith("image/")) {
+                await response.body?.cancel();
+                return false;
+            }
+            const meta = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
+            return CONVERTIBLE.has(meta.format ?? "") || (meta.format === "heif" && meta.compression === "av1");
+        }
+        return false;
     } catch {
         return false;
     }

@@ -44,17 +44,46 @@ test("fetchAllRows explains a database with no data source", async () => {
     await assert.rejects(fetchAllRows(client, "db1"), (err) => err.message.includes("no data source") && err.message.includes("db1"));
 });
 
-const fakeFetch = (status, type) => async () => new Response("x", { status, headers: { "content-type": type } });
+import sharp from "sharp";
+
+const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#f80" } }).png().toBuffer();
+const respond = (status, type, body = png, headers = {}) => new Response(status >= 300 && status < 400 ? null : body, { status, headers: { "content-type": type, ...headers } });
+// A fake fetch that answers by URL.
+const fakeFetch = (routes) => async (url) => {
+    const route = routes[url];
+    if (!route) throw new Error(`unexpected fetch ${url}`);
+    return route();
+};
 
 test("photoIsReachable accepts an image", async () => {
-    assert.equal(await photoIsReachable("https://x/a.jpg", fakeFetch(200, "image/jpeg")), true);
+    assert.equal(await photoIsReachable("https://x/a.png", fakeFetch({ "https://x/a.png": () => respond(200, "image/png") })), true);
 });
 test("photoIsReachable rejects a page that is not an image", async () => {
-    assert.equal(await photoIsReachable("https://x/a", fakeFetch(200, "text/html")), false);
+    assert.equal(await photoIsReachable("https://x/a", fakeFetch({ "https://x/a": () => respond(200, "text/html", "<html>") })), false);
 });
 test("photoIsReachable rejects a missing file", async () => {
-    assert.equal(await photoIsReachable("https://x/a.jpg", fakeFetch(404, "image/jpeg")), false);
+    assert.equal(await photoIsReachable("https://x/a.jpg", fakeFetch({ "https://x/a.jpg": () => respond(404, "image/jpeg") })), false);
 });
 test("photoIsReachable never throws", async () => {
-    assert.equal(await photoIsReachable("not a url", async () => { throw new Error("boom"); }), false);
+    assert.equal(await photoIsReachable("https://x/a.jpg", async () => { throw new Error("boom"); }), false);
+});
+test("photoIsReachable rejects plain http links", async () => {
+    assert.equal(await photoIsReachable("http://x/a.png", fakeFetch({ "http://x/a.png": () => respond(200, "image/png") })), false);
+});
+test("photoIsReachable follows https redirects", async () => {
+    const f = fakeFetch({
+        "https://x/me.png": () => respond(302, "text/plain", null, { location: "https://cdn.x/me.png" }),
+        "https://cdn.x/me.png": () => respond(200, "image/png"),
+    });
+    assert.equal(await photoIsReachable("https://x/me.png", f), true);
+});
+test("photoIsReachable rejects a redirect to http", async () => {
+    const f = fakeFetch({ "https://x/me.png": () => respond(302, "text/plain", null, { location: "http://cdn.x/me.png" }) });
+    assert.equal(await photoIsReachable("https://x/me.png", f), false);
+});
+test("photoIsReachable rejects images the build cannot convert (iPhone HEIC)", async () => {
+    assert.equal(await photoIsReachable("https://x/a.heic", fakeFetch({ "https://x/a.heic": () => respond(200, "image/heic", Buffer.from("not decodable")) })), false);
+});
+test("photoIsReachable rejects bytes that are not really an image", async () => {
+    assert.equal(await photoIsReachable("https://x/a.jpg", fakeFetch({ "https://x/a.jpg": () => respond(200, "image/jpeg", Buffer.from("garbage")) })), false);
 });
