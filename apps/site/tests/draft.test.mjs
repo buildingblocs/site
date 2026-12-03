@@ -9,3 +9,11 @@ test("missing", () => {
     assert.ok(!isDraftCookie(undefined, "tok"));
     assert.ok(!isDraftCookie("x", undefined));
 });
+
+import { safeRedirectPath } from "../src/lib/draft.ts";
+test("safeRedirectPath", () => {
+    assert.equal(safeRedirectPath("/about-us"), "/about-us");
+    assert.equal(safeRedirectPath("//evil.com"), "/");
+    assert.equal(safeRedirectPath("/\\evil.com"), "/");
+    assert.equal(safeRedirectPath("https://evil.com"), "/");
+});

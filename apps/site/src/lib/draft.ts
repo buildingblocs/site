@@ -13,3 +13,8 @@ export function isDraftCookie(value: string | undefined, token: string | undefin
     const b = Buffer.from(draftCookieValue(token));
     return a.length === b.length && timingSafeEqual(a, b);
 }
+
+/** Only same-site absolute paths are allowed as redirect targets. */
+export function safeRedirectPath(path: string): string {
+    return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\") ? path : "/";
+}

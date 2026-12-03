@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { sanityClient } from "sanity:client";
 import { validatePreviewUrl } from "@sanity/preview-url-secret";
 import { SANITY_API_READ_TOKEN } from "astro:env/server";
-import { DRAFT_COOKIE, draftCookieValue } from "@/lib/draft";
+import { DRAFT_COOKIE, draftCookieValue, safeRedirectPath } from "@/lib/draft";
 
 export const prerender = false;
 
@@ -18,5 +18,5 @@ export const GET: APIRoute = async ({ request, cookies, redirect }) => {
         sameSite: "none",
         path: "/",
     });
-    return redirect(redirectTo);
+    return redirect(safeRedirectPath(redirectTo));
 };
