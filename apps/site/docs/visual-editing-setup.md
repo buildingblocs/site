@@ -59,6 +59,8 @@ At sanity.io/manage, open the project, then **API**, then **CORS origins**, and 
 
 - **Preview build log:** it should say it used the root `netlify.toml`, and the **Functions** section should show the server function deployed. If functions are missing, `SANITY_PREVIEW` was not set when the build ran.
 - **Studio build log:** it should say it used `apps/studio/netlify.toml`.
+- **Our Team speed:** `curl -o /dev/null -w '%{time_total}' https://preview.buildingblocs.sg/about-us/team`. The first hit is slow; after that it should be well under 10 s.
+- **Presentation in Safari and Chrome:** open Presentation on `studio.buildingblocs.sg` in both. Drafts should show, clicking text should focus a field, and navigating via site links should keep working.
 - **No-index header:**
 
   ```
@@ -90,7 +92,7 @@ Open `http://localhost:3333`, then the **Presentation** tab. Without `SANITY_STU
 ## How editors use it
 
 1. Open `studio.buildingblocs.sg` and log in.
-2. Click the **Presentation** tab and pick a page.
-3. Edit fields on the left. The page on the right updates as you type.
-4. Click any text on the page to jump to the field that controls it.
+2. Click the **Presentation** tab and pick a page. Opening an event page also opens its document; for normal pages it does not, so use the click-to-edit overlay or the document list.
+3. Edit fields on the left. The page on the right reloads a few seconds after each change is saved.
+4. Click text on the page to jump to the field that controls it. Images and links have no overlay.
 5. Nothing goes live until you click **Publish**. Unpublished edits are only visible in Presentation.

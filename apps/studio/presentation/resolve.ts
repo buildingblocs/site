@@ -13,7 +13,7 @@ export const resolve: PresentationPluginOptions['resolve'] = {
   ],
   locations: {
     event: defineLocations({
-      select: {title: 'title', slug: 'slug.current'},
+      select: {title: 'name', slug: 'slug.current'},
       resolve: (doc) => {
         const slug = trim(doc?.slug)
         return slug
