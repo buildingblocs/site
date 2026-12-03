@@ -59,7 +59,7 @@ At sanity.io/manage, open the project, then **API**, then **CORS origins**, and 
 
 - **Preview build log:** it should say it used the root `netlify.toml`, and the **Functions** section should show the server function deployed. If functions are missing, `SANITY_PREVIEW` was not set when the build ran.
 - **Studio build log:** it should say it used `apps/studio/netlify.toml`.
-- **Our Team speed:** `curl -o /dev/null -w '%{time_total}' https://preview.buildingblocs.sg/about-us/team`. The first hit is slow; after that it should be well under 10 s.
+- **Our Team speed:** `curl -o /dev/null -w '%{time_total}' https://preview.buildingblocs.sg/about-us/team`. Run it twice. Both runs, including the first, must be well under 10 s (Netlify's function limit); the first is usually a few seconds slower.
 - **Presentation in Safari and Chrome:** open Presentation on `studio.buildingblocs.sg` in both. Drafts should show, clicking text should focus a field, and navigating via site links should keep working.
 - **No-index header:**
 
