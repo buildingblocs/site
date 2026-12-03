@@ -1,5 +1,7 @@
 ---
 import { sanityClient } from "sanity:client";
+import { IS_PREVIEW } from "@/lib/preview";
+import { findRoute } from "@/lib/route";
 import Layout from "../../layout.astro";
 import { Button } from "@/components/ui/button";
 import { ArrowLeftIcon, ArrowRightIcon } from "@radix-ui/react-icons";
@@ -19,7 +21,9 @@ export async function getStaticPaths() {
     return getEventPaths(sanityClient);
 }
 
-const { pageData } = Astro.props;
+const props = IS_PREVIEW ? findRoute(await getEventPaths(Astro.locals.sanity), Astro.params) : Astro.props;
+if (!props) return new Response("Not found", { status: 404 });
+const { pageData } = props;
 // let formattedTitle = title.replace(" ", "<br>");
 const breadcrumbs = [
     {

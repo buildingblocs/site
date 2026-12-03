@@ -1,13 +1,26 @@
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig, envField, fontProviders } from "astro/config";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
+import netlify from "@astrojs/netlify";
 import sanity from "@sanity/astro";
 
 import tailwindcss from "@tailwindcss/vite";
 
+// The preview server (visual editing) renders on request; the public site stays static.
+const PREVIEW = process.env.SANITY_PREVIEW === "true";
+
 // https://astro.build/config
 export default defineConfig({
     site: "https://buildingblocs.sg",
+
+    ...(PREVIEW ? { output: "server", adapter: netlify() } : {}),
+
+    env: {
+        schema: {
+            SANITY_PREVIEW: envField.boolean({ context: "server", access: "public", default: false }),
+            SANITY_API_READ_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
+        },
+    },
 
     fonts: [
         {

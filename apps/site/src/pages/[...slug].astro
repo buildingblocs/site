@@ -1,5 +1,7 @@
 ---
 import { sanityClient } from "sanity:client";
+import { IS_PREVIEW } from "@/lib/preview";
+import { findRoute } from "@/lib/route";
 import Layout from "../layout.astro";
 import Embla from "../components/index/embla.astro";
 import MainDirectory from "@/components/directory/main.astro";
@@ -21,7 +23,9 @@ export async function getStaticPaths() {
 
 type Props = PageRouteProps;
 
-const { pageData, breadcrumbs, childPages, docs, currentUrl } = Astro.props;
+const props = IS_PREVIEW ? findRoute(await pageRoutes(Astro.locals.sanity), Astro.params) : Astro.props;
+if (!props) return new Response("Not found", { status: 404 });
+const { pageData, breadcrumbs, childPages, docs, currentUrl } = props;
 
 // In a documentation section, the section's top page shows its own content when it has any,
 // and falls back to the list of pages. Every other page follows its own settings.

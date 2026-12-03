@@ -92,15 +92,23 @@ async function loadTeam(input: string): Promise<TeamMember[]> {
     return sortMembers(rows.map(toMember).filter((m): m is TeamMember => m !== null));
 }
 
-// Pages that show the same database share one fetch.
-const teams = new Map<string, Promise<TeamMember[]>>();
+// Pages that show the same database share one fetch. An entry older than maxAgeMs is refetched,
+// which the preview server uses to stay under the photo URLs' expiry.
+const teams = new Map<string, { team: Promise<TeamMember[]>; at: number }>();
 
-export function getTeam(input: string): Promise<TeamMember[]> {
+export function isFresh(entry: { at: number }, maxAgeMs: number, now: number): boolean {
+    return now - entry.at < maxAgeMs;
+}
+
+export function getTeam(
+    input: string,
+    { maxAgeMs = Infinity, now = Date.now }: { maxAgeMs?: number; now?: () => number } = {},
+): Promise<TeamMember[]> {
     const key = parseDatabaseId(input) ?? input;
-    let team = teams.get(key);
-    if (!team) {
-        team = loadTeam(input);
-        teams.set(key, team);
+    let entry = teams.get(key);
+    if (!entry || !isFresh(entry, maxAgeMs, now())) {
+        entry = { team: loadTeam(input), at: now() };
+        teams.set(key, entry);
     }
-    return team;
+    return entry.team;
 }

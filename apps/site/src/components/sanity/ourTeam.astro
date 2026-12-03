@@ -3,6 +3,7 @@ import { getImage } from "astro:assets";
 import Card from "@/components/team/card.astro";
 import blank from "@/img/team/blank.webp";
 import { getTeam, photoIsReachable } from "@/lib/notion";
+import { IS_PREVIEW } from "@/lib/preview";
 
 interface Props {
     node: { databaseId?: string };
@@ -11,7 +12,9 @@ interface Props {
 const { node } = Astro.props;
 
 // Fetched from Notion at build time; fails the build with a clear message if it can't.
-const team = await getTeam(node?.databaseId ?? "");
+const team = await getTeam(node?.databaseId ?? "", {
+    maxAgeMs: IS_PREVIEW ? 30 * 60_000 : Infinity,
+});
 
 // The build downloads each photo and serves its own resized copy, so Notion's expiring links
 // never reach the live site. A photo that can't be fetched shows the blank one instead.

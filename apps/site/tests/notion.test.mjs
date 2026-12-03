@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchAllRows, photoIsReachable } from "../src/lib/notion.ts";
+import { fetchAllRows, isFresh, photoIsReachable } from "../src/lib/notion.ts";
 
 const rows = (n, from = 0) => Array.from({ length: n }, (_, i) => ({ id: `r${from + i}`, properties: {} }));
 
@@ -86,4 +86,11 @@ test("photoIsReachable rejects images the build cannot convert (iPhone HEIC)", a
 });
 test("photoIsReachable rejects bytes that are not really an image", async () => {
     assert.equal(await photoIsReachable("https://x/a.jpg", fakeFetch({ "https://x/a.jpg": () => respond(200, "image/jpeg", Buffer.from("garbage")) })), false);
+});
+
+test("a cached team is reused before maxAgeMs and refetched after", () => {
+    const entry = { at: 1000 };
+    assert.equal(isFresh(entry, 30 * 60_000, 1000 + 29 * 60_000), true);
+    assert.equal(isFresh(entry, 30 * 60_000, 1000 + 30 * 60_000), false);
+    assert.equal(isFresh(entry, Infinity, 1000 + 1e12), true);
 });
