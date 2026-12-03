@@ -1,0 +1,11 @@
+{
+  "name": "bbcs",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:site": "pnpm --filter site dev",
+    "dev:studio": "pnpm --filter studio dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r --if-present test"
+  }
+}
