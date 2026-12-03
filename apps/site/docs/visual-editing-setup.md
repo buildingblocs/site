@@ -87,7 +87,7 @@ Open `http://localhost:3333`, then the **Presentation** tab. Without `SANITY_STU
 
 ## The old Studio
 
-`buildingblocs.sanity.studio` keeps deploying from GitHub Actions. Its Presentation tool only works in Chrome and Firefox, because Safari blocks the cross-site cookie. Editors should switch to `https://studio.buildingblocs.sg`.
+`buildingblocs.sanity.studio` no longer gets updates: Netlify now deploys the Studio to `studio.buildingblocs.sg`, and the GitHub Action that deployed the old one has been removed. Editors should use `https://studio.buildingblocs.sg`. To take the old address down, delete its hostname at sanity.io/manage under the project's **Studios**.
 
 ## How editors use it
 
