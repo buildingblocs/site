@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchAllRows, isFresh, photoIsReachable } from "../src/lib/notion.ts";
+import { fetchAllRows, getTeam, isFresh, photoIsReachable } from "../src/lib/notion.ts";
 
 const rows = (n, from = 0) => Array.from({ length: n }, (_, i) => ({ id: `r${from + i}`, properties: {} }));
 
@@ -93,4 +93,56 @@ test("a cached team is reused before maxAgeMs and refetched after", () => {
     assert.equal(isFresh(entry, 30 * 60_000, 1000 + 29 * 60_000), true);
     assert.equal(isFresh(entry, 30 * 60_000, 1000 + 30 * 60_000), false);
     assert.equal(isFresh(entry, Infinity, 1000 + 1e12), true);
+});
+
+const member = (name, photoUrl) => ({ name, photoUrl });
+
+test("a cached team entry reuses its photo checks", async () => {
+    let loads = 0;
+    const checked = [];
+    const opts = {
+        maxAgeMs: 1000,
+        now: () => 0,
+        load: async () => (loads++, [member("A", "https://x/a.jpg"), member("B", null)]),
+        checkPhoto: async (url) => (checked.push(url), url.includes("a")),
+    };
+    const first = await getTeam("cache-db", opts);
+    const second = await getTeam("cache-db", opts);
+    assert.equal(loads, 1);
+    assert.deepEqual(checked, ["https://x/a.jpg"]);
+    assert.deepEqual(second.map((m) => m.photoOk), [true, false]);
+    assert.equal(first, second);
+});
+
+test("an expired team entry checks its photos again", async () => {
+    let t = 0;
+    let checks = 0;
+    const opts = {
+        maxAgeMs: 10,
+        now: () => t,
+        load: async () => [member("A", "https://x/a.jpg")],
+        checkPhoto: async () => (checks++, true),
+    };
+    await getTeam("expire-db", opts);
+    t = 11;
+    await getTeam("expire-db", opts);
+    assert.equal(checks, 2);
+});
+
+test("a rejected load is not reused", async () => {
+    let loads = 0;
+    const opts = {
+        maxAgeMs: 1_000_000,
+        now: () => 0,
+        load: async () => {
+            loads++;
+            if (loads === 1) throw new Error("notion down");
+            return [member("A", null)];
+        },
+        checkPhoto: async () => false,
+    };
+    await assert.rejects(getTeam("reject-db", opts), /notion down/);
+    const team = await getTeam("reject-db", opts);
+    assert.equal(loads, 2);
+    assert.equal(team.length, 1);
 });

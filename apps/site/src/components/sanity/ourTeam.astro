@@ -2,7 +2,7 @@
 import { getImage } from "astro:assets";
 import Card from "@/components/team/card.astro";
 import blank from "@/img/team/blank.webp";
-import { getTeam, photoIsReachable } from "@/lib/notion";
+import { getTeam } from "@/lib/notion";
 import { IS_PREVIEW } from "@/lib/preview";
 
 interface Props {
@@ -19,10 +19,15 @@ const team = await getTeam(node?.databaseId ?? "", {
 // The build downloads each photo and serves its own resized copy, so Notion's expiring links
 // never reach the live site. A photo that can't be fetched shows the blank one instead.
 const photos = await Promise.all(
-    team.map(async (member) => {
-        const src = member.photoUrl && (await photoIsReachable(member.photoUrl)) ? member.photoUrl : blank;
-        return getImage({ src, width: 256, height: 256, fit: "cover", format: "webp" });
-    }),
+    team.map((member) =>
+        getImage({
+            src: member.photoOk && member.photoUrl ? member.photoUrl : blank,
+            width: 256,
+            height: 256,
+            fit: "cover",
+            format: "webp",
+        }),
+    ),
 );
 ---
 

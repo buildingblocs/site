@@ -72,7 +72,9 @@ function token(): string | undefined {
     return (import.meta as any).env?.NOTION_TOKEN ?? process.env.NOTION_TOKEN;
 }
 
-async function loadTeam(input: string): Promise<TeamMember[]> {
+export type ResolvedMember = TeamMember & { photoOk: boolean };
+
+async function fetchMembers(input: string): Promise<TeamMember[]> {
     const databaseId = parseDatabaseId(input);
     if (!databaseId) {
         throw new Error(`Our Team block: "${input}" is not a Notion database ID or link.`);
@@ -92,9 +94,22 @@ async function loadTeam(input: string): Promise<TeamMember[]> {
     return sortMembers(rows.map(toMember).filter((m): m is TeamMember => m !== null));
 }
 
+// Photo reachability is resolved once per team load, so a cached entry never re-downloads the photos.
+export async function resolveMembers(
+    members: TeamMember[],
+    check: (url: string) => Promise<boolean> = photoIsReachable,
+): Promise<ResolvedMember[]> {
+    return Promise.all(
+        members.map(async (member) => ({
+            ...member,
+            photoOk: member.photoUrl ? await check(member.photoUrl) : false,
+        })),
+    );
+}
+
 // Pages that show the same database share one fetch. An entry older than maxAgeMs is refetched,
 // which the preview server uses to stay under the photo URLs' expiry.
-const teams = new Map<string, { team: Promise<TeamMember[]>; at: number }>();
+const teams = new Map<string, { team: Promise<ResolvedMember[]>; at: number }>();
 
 export function isFresh(entry: { at: number }, maxAgeMs: number, now: number): boolean {
     return now - entry.at < maxAgeMs;
@@ -102,13 +117,32 @@ export function isFresh(entry: { at: number }, maxAgeMs: number, now: number): b
 
 export function getTeam(
     input: string,
-    { maxAgeMs = Infinity, now = Date.now }: { maxAgeMs?: number; now?: () => number } = {},
-): Promise<TeamMember[]> {
+    {
+        maxAgeMs = Infinity,
+        now = Date.now,
+        load = fetchMembers,
+        checkPhoto = photoIsReachable,
+    }: {
+        maxAgeMs?: number;
+        now?: () => number;
+        load?: (input: string) => Promise<TeamMember[]>;
+        checkPhoto?: (url: string) => Promise<boolean>;
+    } = {},
+): Promise<ResolvedMember[]> {
     const key = parseDatabaseId(input) ?? input;
+    const time = now();
     let entry = teams.get(key);
-    if (!entry || !isFresh(entry, maxAgeMs, now())) {
-        entry = { team: loadTeam(input), at: now() };
-        teams.set(key, entry);
+    if (!entry || !isFresh(entry, maxAgeMs, time)) {
+        const created = {
+            team: load(input).then((members) => resolveMembers(members, checkPhoto)),
+            at: time,
+        };
+        entry = created;
+        teams.set(key, created);
+        // A failed load must not be served from the cache until it expires.
+        created.team.catch(() => {
+            if (teams.get(key) === created) teams.delete(key);
+        });
     }
     return entry.team;
 }
