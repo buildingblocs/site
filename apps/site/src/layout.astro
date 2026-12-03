@@ -1,0 +1,86 @@
+---
+import "./styles.css";
+import Nav from "./components/nav/component.tsx";
+import Footer from "./components/footer.astro";
+import SiteBreadcrumb from "./components/breadcrumb";
+import { ClientRouter } from "astro:transitions";
+import LoadingIndicator from "astro-loading-indicator/component";
+
+import { Font } from "astro:assets";
+import Gradient from "@/components/gradient.astro";
+import { getSiteData } from "@/lib/site";
+import { getLinkResolver } from "@/lib/links";
+import { getNavMenu } from "@/lib/menu";
+import { imageUrlFor } from "@/lib/image";
+
+const { title, showInfo, desc, breadcrumbs, image } = Astro.props;
+const site = await getSiteData();
+const { banner, featured } = site.siteInfo?.nav ?? {};
+const nav = { menu: await getNavMenu(), siteInfo: { nav: { banner, featured } } };
+const defaultShareImage = site.siteInfo?.defaultShareImage;
+
+const featuredLink = (await getLinkResolver())(nav.siteInfo?.nav?.featured);
+
+// Link previews need an absolute JPG/PNG, not the WebP the site normally serves.
+const shareImage = image?.asset ? image : defaultShareImage?.asset ? defaultShareImage : undefined;
+const shareImageUrl = shareImage
+    ? imageUrlFor(shareImage, false, { width: 1200, height: 630, fit: "crop", format: "jpg" })
+    : undefined;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = `${title} | BuildingBloCS`;
+
+const isHome = Astro.url.pathname === "/";
+---
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="generator" content={Astro.generator} />
+        <meta name="description" content={desc} />
+        <link rel="canonical" href={canonical} />
+        <meta property="og:site_name" content="BuildingBloCS" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:url" content={canonical} />
+        {desc && <meta property="og:description" content={desc} />}
+        {shareImageUrl && <meta property="og:image" content={shareImageUrl} />}
+        {shareImageUrl && <meta property="og:image:width" content="1200" />}
+        {shareImageUrl && <meta property="og:image:height" content="630" />}
+        <meta name="twitter:card" content={shareImageUrl ? "summary_large_image" : "summary"} />
+        <meta name="twitter:title" content={fullTitle} />
+        {desc && <meta name="twitter:description" content={desc} />}
+        {shareImageUrl && <meta name="twitter:image" content={shareImageUrl} />}
+        <link rel="sitemap" href="/sitemap-index.xml" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <Font cssVariable="--font-instrument" />
+        <title>{fullTitle}</title>
+        <LoadingIndicator color="#ffffff" />
+        <ClientRouter />
+    </head>
+    <!-- pt is marked impt else layout will shift on mobile nav opening?? -->
+    <!-- <body class:list={["bg-slate-950", !isHome && "pt-24"]}> -->
+    <body class:list={["bg-slate-950"]}>
+        <Nav
+            client:load
+            data={{ ...nav, featuredLink }}
+            initialPathname={Astro.url.pathname}
+            transition:persist
+        />
+        {showInfo && (
+            <div class="max-w-6xl mx-auto px-6 flex flex-col gap-y-2">
+                <div class="flex flex-col gap-y-2 mr-25">
+                    <SiteBreadcrumb breadcrumb={breadcrumbs} />
+                    <h1>{title}</h1>
+                </div>
+                <p>{desc}</p>
+            </div>
+        )}
+        <Gradient />
+        <div class="min-h-[calc(100vh-14rem)]">
+            <slot />
+        </div>
+
+        <Footer />
+    </body>
+</html>

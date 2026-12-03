@@ -1,0 +1,37 @@
+---
+import { ArrowLeftIcon, ArrowRightIcon } from "@radix-ui/react-icons";
+import type { DocsSection } from "@/lib/pages";
+
+interface Props {
+    section: DocsSection;
+    currentUrl: string;
+}
+
+const { section, currentUrl } = Astro.props;
+const index = section.flat.findIndex((page) => page.url === currentUrl);
+const previous = index > 0 ? section.flat[index - 1] : undefined;
+const next = index >= 0 ? section.flat[index + 1] : undefined;
+---
+
+{(previous || next) && (
+    <nav aria-label="Previous and next pages" class="mt-12 pt-6 border-t border-slate-700 grid grid-cols-2 gap-4 text-sm">
+        {previous ? (
+            <a href={previous.url} class="rounded-xl border border-slate-700 p-4 hover:bg-slate-800/50 flex items-center gap-x-3">
+                <ArrowLeftIcon className="size-5 shrink-0 text-slate-400" aria-hidden="true" />
+                <span class="min-w-0">
+                    <span class="block text-xs text-slate-400">Previous</span>
+                    {previous.title}
+                </span>
+            </a>
+        ) : <span />}
+        {next ? (
+            <a href={next.url} class="rounded-xl border border-slate-700 p-4 hover:bg-slate-800/50 text-right col-start-2 flex items-center justify-end gap-x-3">
+                <span class="min-w-0">
+                    <span class="block text-xs text-slate-400">Next</span>
+                    {next.title}
+                </span>
+                <ArrowRightIcon className="size-5 shrink-0 text-slate-400" aria-hidden="true" />
+            </a>
+        ) : <span />}
+    </nav>
+)}

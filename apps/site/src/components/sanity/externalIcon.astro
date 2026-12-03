@@ -1,0 +1,9 @@
+---
+import { ExternalLinkIcon } from "@radix-ui/react-icons";
+
+// Sits right beside a link's text to show it leaves the site.
+const { class: className = "" } = Astro.props;
+---
+
+<ExternalLinkIcon class:list={["inline-block shrink-0 size-[0.85em] ml-1 align-baseline", className]} aria-hidden="true" />
+<span class="sr-only">(external link)</span>

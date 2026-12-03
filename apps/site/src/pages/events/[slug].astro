@@ -1,0 +1,178 @@
+---
+import Layout from "../../layout.astro";
+import { Button } from "@/components/ui/button";
+import { ArrowLeftIcon, ArrowRightIcon } from "@radix-ui/react-icons";
+import Faq from "@/components/eventpage/accordion";
+import Timeline from "@/components/eventpage/timeline";
+import SanityImg from "@/components/sanity/Image.astro";
+import SponsorBox from "@/components/sanity/sponsorBox.astro";
+import Description from "@/components/eventpage/description.astro";
+import SiteBreadcrumb from "@/components/breadcrumb";
+import { getEventPaths, type EventPage } from "@/lib/events";
+
+interface Props {
+    pageData: EventPage;
+}
+
+export async function getStaticPaths() {
+    return getEventPaths();
+}
+
+const { pageData } = Astro.props;
+// let formattedTitle = title.replace(" ", "<br>");
+const breadcrumbs = [
+    {
+        link: "/events",
+        name: "Events",
+    },
+    {
+        link: "",
+        name: pageData.name,
+    },
+];
+
+// Editors can publish with any of these missing, so don't assume they exist.
+const slides = (pageData.prospectus ?? []).filter((s) => s.asset && s.dimensions);
+const faqs = pageData.faqs ?? [];
+---
+
+<style>
+    h2 {
+        font-size: 1.3rem;
+    }
+</style>
+
+<Layout title={pageData.name} desc={pageData.excerpts?.excerpt} image={pageData.shareImage}>
+    <div class="max-w-6xl flex mx-auto mb-10 gap-x-8 lg:gap-x-16 md:flex-row flex-col gap-y-10 pt-0 px-6">
+        <div class="flex-1 gap-y-8 flex flex-col">
+            <div class="mr-25">
+                <SiteBreadcrumb breadcrumb={breadcrumbs} />
+                <h1 class="text-5xl leading-14">{pageData.name}</h1>
+            </div>
+
+            <div class="space-y-4">
+                <h2>Key Details</h2>
+                <ul class="list-disc marker:text-slate-500 ml-4 list-inside leading-7">
+                    {pageData.details?.map((detail) => (
+                        <li set:html={detail} />
+                    ))}
+                </ul>
+            </div>
+
+            <div class="flex gap-x-3">
+                {pageData.signupForm && pageData.status == "open" && (
+                    <a
+                        href={pageData.signupForm}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <Button
+                            size="lg"
+                            className="flex gap-x-2 button h-16 gap-3 px-6 text-3xl rounded-full"
+                        >
+                            Register
+                            <ArrowRightIcon className="size-8" />
+                        </Button>
+                    </a>
+                )}
+                {pageData.directions && pageData.directions.length > 0 && (
+                    <a
+                        href=`/events/${pageData.slug.current}/directions`
+                        class="w-max"
+                    >
+                        <Button size="lg" className="flex gap-x-2 button">
+                            Directions
+                            <ArrowRightIcon />
+                        </Button>
+                    </a>
+                )}
+                {pageData.links && pageData.links.length > 0 && (
+                    <a
+                        href=`/events/${pageData.slug.current}/links`
+                        class="w-max"
+                    >
+                        <Button size="lg" className="flex gap-x-2 button">
+                            Links
+                            <ArrowRightIcon />
+                        </Button>
+                    </a>
+                )}
+            </div>
+
+            <SponsorBox sponsors={pageData.sponsors} seeMore />
+
+            {(pageData.description?.length || faqs.length > 0) && (
+                <div class="hidden md:flex flex-col gap-4">
+                    <Description value={pageData.description} />
+                    {faqs.length > 0 && (
+                        <>
+                            <h2>Frequently Asked Questions</h2>
+                            <Faq client:load faq={faqs} />
+                        </>
+                    )}
+                </div>
+            )}
+        </div>
+        <div class="flex-1 gap-y-10 flex flex-col">
+            {slides.length > 0 && (
+                <div class="embla w-4/5 mx-auto relative" data-carousel>
+                    <p class="text-slate-300 font-semibold">Official Prospectus</p>
+                    <div class="embla__viewport overflow-hidden rounded-xl button" data-carousel-viewport>
+                        <div class="embla__container flex">
+                            {slides.map((slide) => (
+                                <div class="embla__slide">
+                                    <SanityImg
+                                        raw={false}
+                                        asset={slide.asset!}
+                                        width={slide.dimensions!.width}
+                                        height={slide.dimensions!.height}
+                                        alt="Prospectus Slides"
+                                        loading="eager"
+                                        fetchpriority="high"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <Button data-carousel-prev className="button absolute md:-left-12 -left-10 top-1/2 rounded-full px-0 h-8 w-8">
+                        <ArrowLeftIcon className="w-5 h-5" />
+                        <span class="sr-only">Previous slide</span>
+                    </Button>
+                    <Button data-carousel-next className="button absolute md:-right-12 -right-10 top-1/2 rounded-full px-0 h-8 w-8">
+                        <ArrowRightIcon className="w-5 h-5" />
+                        <span class="sr-only">Next slide</span>
+                    </Button>
+                </div>
+            )}
+
+            {pageData.schedule && pageData.schedule.length > 0 && (
+                <div class="space-y-4">
+                    <h2>Schedule</h2>
+                    <Timeline timeline={pageData.schedule} client:load />
+                </div>
+            )}
+
+            {(pageData.description?.length || faqs.length > 0) && (
+                <div class="md:hidden flex flex-col gap-y-3">
+                    <Description value={pageData.description} />
+                    {faqs.length > 0 && (
+                        <>
+                            <h2>Frequently Asked Questions</h2>
+                            <Faq client:load faq={faqs} />
+                        </>
+                    )}
+                </div>
+            )}
+        </div>
+    </div>
+    <!--<script is:inline id="luma-checkout" src="https://embed.lu.ma/checkout-button.js" />-->
+</Layout>
+<script>
+    import "@/lib/carousel";
+</script>
+<style>
+    .embla__slide {
+        flex: 0 0 100%;
+        display: flex;
+    }
+</style>

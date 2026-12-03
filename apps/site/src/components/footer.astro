@@ -1,0 +1,74 @@
+---
+import logo from "../img/colour_sidetext_dark.svg";
+import ImageAstroComponent from "./sanity/Image.astro";
+import { Image } from "astro:assets";
+import { buildFooterPageLinks } from "@/lib/pages";
+import { getSiteData } from "@/lib/site";
+
+const { pages, events, siteInfo } = await getSiteData();
+const social = siteInfo?.social;
+
+const { standaloneLinks: finalStandaloneLinks, sections } =
+    buildFooterPageLinks(
+        pages,
+        events.filter((event) => event.name) as { name: string; slug: { current: string } }[],
+    );
+---
+
+<footer class="max-w-6xl mx-auto mb-8 px-5 mt-20">
+    <hr class="border-slate-700" />
+    <div class="flex justify-between sm:flex-row flex-col">
+        <div>
+            <a href="/">
+                <Image
+                    src={logo}
+                    alt="BuildingBloCS's logo"
+                    class="h-10 w-auto mt-6 mb-4"
+                />
+            </a>
+            <ul class="flex gap-x-3 ml-2 flex-col sm:flex-row gap-y-2">
+                {finalStandaloneLinks.map((page) => (
+                    <li>
+                        <a href={page.url} class="hover:underline">
+                            {page.title}
+                        </a>
+                    </li>
+                ))}
+                <!-- <li>·</li> -->
+            </ul>
+        </div>
+
+        <div class="flex gap-x-10 mr-20 px-2 sm:px-0 flex-col sm:flex-row">
+            {sections.map((section) => (
+                <ul class="mt-6 flex flex-col gap-2">
+                    <li class="font-bold hover:underline">
+                        <a href={section.url}>{section.title}</a>
+                    </li>
+                    {section.children.map((child) => (
+                        <li class="flex flex-col gap-1">
+                            <a href={child.url} class="hover:underline">
+                                {child.title}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            ))}
+        </div>
+    </div>
+
+    <ul class="flex ml-2 mt-6 gap-x-6">
+        {social?.map((page) => (
+            <li>
+                <a aria-label={`Our ${page.title}`} href={page.link}>
+                    {page.icon?.asset && (
+                        <ImageAstroComponent
+                            raw
+                            asset={page.icon.asset}
+                            alt={`Our ${page.title}`}
+                        />
+                    )}
+                </a>
+            </li>
+        ))}
+    </ul>
+</footer>

@@ -1,0 +1,44 @@
+---
+import { getLinkResolver, type LinkValue } from "@/lib/links";
+import ExternalIcon from "@/components/sanity/externalIcon.astro";
+
+type Button = LinkValue & { text?: string };
+
+interface Props {
+    node: {
+        title?: string;
+        desc?: string;
+        primaryButton?: Button;
+        secondaryButton?: Button;
+    };
+}
+
+const { node } = Astro.props;
+
+const resolve = await getLinkResolver();
+
+// a button needs both a label and somewhere to go
+const buttons = [
+    { button: node.primaryButton, style: "bg-[#ff9900] text-black hover:bg-[#ffad33]" },
+    { button: node.secondaryButton, style: "border border-white/25 hover:bg-slate-800" },
+].flatMap(({ button, style }) => {
+    const link = resolve(button);
+    return button?.text && link ? [{ text: button.text, link, style }] : [];
+});
+---
+
+{(node.title || node.desc || buttons.length > 0) && (
+    <div class="w-full rounded-3xl border border-white/15 bg-slate-900 p-8 flex flex-col items-center gap-y-3 text-center">
+        {node.title && <h2>{node.title}</h2>}
+        {node.desc && <p class="max-w-2xl text-slate-300 whitespace-pre-line">{node.desc}</p>}
+        {buttons.length > 0 && (
+            <div class="flex flex-wrap justify-center gap-3 mt-2">
+                {buttons.map((button) => (
+                    <a href={button.link.href} class:list={["rounded-full px-6 py-2 font-medium transition", button.style]}>
+                        {button.text}{button.link.external && <ExternalIcon />}
+                    </a>
+                ))}
+            </div>
+        )}
+    </div>
+)}

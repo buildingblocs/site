@@ -1,0 +1,68 @@
+---
+import { ChevronDownIcon } from "@radix-ui/react-icons";
+import type { DocsSection } from "@/lib/pages";
+import Tree from "./tree.astro";
+
+interface Props {
+    section: DocsSection;
+    currentUrl: string;
+}
+
+const { section, currentUrl } = Astro.props;
+const current = section.flat.find((page) => page.url === currentUrl);
+
+// --nav-h is the height of the site's sticky top bar (banner + nav), measured in the script
+// below, so the sidebar always sticks just underneath it.
+const below = "var(--nav-h, 6.25rem)";
+---
+
+<nav
+    aria-label={`${section.root.title} pages`}
+    class="sticky z-10 -mx-5 px-5 bg-slate-950 lg:mx-0 lg:px-0 lg:bg-transparent lg:self-start lg:overflow-y-auto lg:pr-2"
+    style={`top: ${below}; --docs-top: ${below};`}
+    data-docs-nav
+>
+    <!-- small screens: a menu bar that stays under the top bar -->
+    <details class="lg:hidden rounded-xl border border-slate-700 bg-slate-900 my-2 group">
+        <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-x-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <span class="truncate">{current?.title ?? section.root.title}</span>
+            <ChevronDownIcon className="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div class="px-3 pb-3 max-h-[60vh] overflow-y-auto">
+            <Tree nodes={[section.root]} currentUrl={currentUrl} />
+        </div>
+    </details>
+    <div class="hidden lg:block pb-4">
+        <Tree nodes={[section.root]} currentUrl={currentUrl} />
+    </div>
+</nav>
+
+<style>
+    @media (min-width: 1024px) {
+        [data-docs-nav] {
+            top: calc(var(--docs-top) + 1rem) !important;
+            max-height: calc(100vh - var(--docs-top) - 2rem);
+        }
+    }
+</style>
+
+<script>
+    // Keep --nav-h equal to the height of the sticky site nav (it changes with the banner).
+    let observer: ResizeObserver | undefined;
+    let observed: Element | null = null;
+
+    const track = () => {
+        const nav = document.querySelector("[data-site-nav]");
+        if (!nav || nav === observed) return;
+        observer?.disconnect();
+        observed = nav;
+        const set = () =>
+            document.documentElement.style.setProperty("--nav-h", `${nav.getBoundingClientRect().height}px`);
+        set();
+        observer = new ResizeObserver(set);
+        observer.observe(nav);
+    };
+
+    document.addEventListener("astro:page-load", track);
+    track();
+</script>

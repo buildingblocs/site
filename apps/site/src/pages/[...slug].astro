@@ -1,0 +1,134 @@
+---
+import Layout from "../layout.astro";
+import Embla from "../components/index/embla.astro";
+import MainDirectory from "@/components/directory/main.astro";
+import { PortableText } from "astro-portabletext";
+import Sidebar from "@/components/docs/sidebar.astro";
+import Pager from "@/components/docs/pager.astro";
+import ColumnLayout from "@/components/sanity/columnLayout.astro";
+import { sharedBlocks, sharedMarks } from "@/components/sanity/blocks";
+import SanityImage from "@/components/sanity/Image.astro";
+import {
+    fetchRawPages,
+    computePagePathsAndHierarchy,
+    getBreadcrumbsForPage,
+    getDocsSection,
+    getChildPagesForPage,
+    type SanityPage,
+    type PageBreadcrumb,
+    type ChildPageSummary,
+    type DocsSection,
+} from "@/lib/pages";
+
+export async function getStaticPaths() {
+    const rawPages = await fetchRawPages();
+
+    if (!rawPages || rawPages.length === 0) {
+        return [];
+    }
+
+    const { pagePaths, pageHierarchy } = computePagePathsAndHierarchy(rawPages);
+
+    return rawPages.map((page) => {
+        const fullPath = pagePaths.get(page._id) || "";
+        const paramSlug = fullPath === "" ? undefined : fullPath;
+
+        const breadcrumbs = getBreadcrumbsForPage(page, pageHierarchy, pagePaths);
+        const docs = getDocsSection(page, pageHierarchy, rawPages, pagePaths);
+        // the top of a documentation section lists its pages when it has no content of its own
+        const childPages = getChildPagesForPage(
+            docs && page.docsMode ? { ...page, showList: true } : page,
+            rawPages,
+            pagePaths,
+        );
+
+        return {
+            params: {
+                slug: paramSlug,
+            },
+            props: {
+                pageData: page,
+                breadcrumbs,
+                childPages,
+                docs,
+                currentUrl: `/${fullPath}`,
+            },
+        };
+    });
+}
+
+interface Props {
+    pageData: SanityPage;
+    breadcrumbs: PageBreadcrumb[];
+    childPages: ChildPageSummary[];
+    docs: DocsSection | null;
+    currentUrl: string;
+}
+
+const { pageData, breadcrumbs, childPages, docs, currentUrl } = Astro.props;
+
+// In a documentation section, the section's top page shows its own content when it has any,
+// and falls back to the list of pages. Every other page follows its own settings.
+const hasContent = (pageData.content?.length ?? 0) > 0;
+const showList = pageData.docsMode ? !hasContent : pageData.showList;
+
+const components = {
+    type: {
+        ...sharedBlocks,
+        columnLayout: ColumnLayout,
+    },
+    mark: sharedMarks,
+};
+
+const formattedTitle = pageData.title
+    ? pageData.title.replace(", ", ",<br>")
+    : "";
+---
+
+<Layout title={pageData.title} desc={pageData.desc} image={pageData.shareImage ?? pageData.imageHero?.find((slide) => slide.asset)} breadcrumbs={breadcrumbs} showInfo={!pageData.useImageHero}>
+    {pageData.useImageHero && pageData.imageHero && pageData.imageHero.length > 0 && (
+        <Embla title={formattedTitle} desc={pageData.desc}>
+            {pageData.imageHero.filter((slide: any) => slide.asset).map((slide: any) => (
+                <div class="embla__slide flex min-h-[90vh] min-w-full opacity-50">
+                    <SanityImage
+                        asset={slide.asset}
+                        alt={pageData.title}
+                        raw={false}
+                        sizes="100vw"
+                        widths={[640, 960, 1280, 1600, 1920, 2560]}
+                        className="object-cover min-h-[110vh] min-w-full"
+                    />
+                </div>
+            ))}
+        </Embla>
+    )}
+
+    {docs ? (
+        <div class="max-w-6xl mx-auto px-5 mt-5 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-x-10">
+            <Sidebar section={docs} currentUrl={currentUrl} />
+            <div class="min-w-0">
+                {showList ? (
+                    <MainDirectory pages={childPages} grids={2} />
+                ) : (
+                    pageData.content && (
+                        <div class="rich-text flex flex-col gap-y-5">
+                            <PortableText value={pageData.content} components={components} />
+                        </div>
+                    )
+                )}
+                <Pager section={docs} currentUrl={currentUrl} />
+            </div>
+        </div>
+    ) : showList ? (
+        <MainDirectory pages={childPages} grids={3} />
+    ) : (
+        pageData.content && (
+            <div class="rich-text max-w-6xl px-5 mx-auto flex flex-col mt-5 gap-y-5">
+                <PortableText
+                    value={pageData.content}
+                    components={components}
+                />
+            </div>
+        )
+    )}
+</Layout>

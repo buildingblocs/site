@@ -1,0 +1,60 @@
+---
+import SanityImage from "@/components/sanity/Image.astro";
+import { ExternalLinkIcon } from "@radix-ui/react-icons";
+import { getAllSponsors, type EventSponsor, type Sponsor } from "@/lib/events";
+
+interface Props {
+    node: {
+        eventRef?: {
+            sponsors?: Array<EventSponsor | null> | null;
+        } | null;
+    };
+}
+
+const { node } = Astro.props;
+
+// The chosen event's sponsors are shown as cards, everyone else as "Past Sponsors".
+const current = (node?.eventRef?.sponsors ?? []).flatMap((s) =>
+    s?.sponsor ? [s.sponsor] : [],
+);
+const currentIds = new Set(current.map((s) => s._id));
+const past = (await getAllSponsors()).filter((s) => !currentIds.has(s._id));
+
+const groups = [
+    { title: "", sponsors: current },
+    { title: "Past Sponsors", sponsors: past },
+].filter((g) => g.sponsors.length > 0);
+---
+
+{groups.map((group) => (
+    <div class="flex flex-col">
+        {group.title && <h3 class="text-center">{group.title}</h3>}
+        <div class="flex justify-center flex-wrap mx-5 gap-x-4 mb-4">
+            {group.sponsors.map((sponsor: Sponsor) => (
+                <div class="bg-slate-900 max-w-xs w-full rounded-xl p-5 relative mt-5 border border-slate-700 flex flex-col">
+                    {sponsor.link && (
+                        <a
+                            class="absolute right-4 top-4"
+                            href={sponsor.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <ExternalLinkIcon className="w-5 h-5" />
+                            <span class="sr-only">{sponsor.name} website</span>
+                        </a>
+                    )}
+                    {sponsor.logo?.asset && (
+                        <SanityImage
+                            asset={sponsor.logo.asset}
+                            alt={`${sponsor.name}'s Logo`}
+                            raw={true}
+                            className="h-15 w-full mx-auto object-contain"
+                        />
+                    )}
+                    <h2 class="mt-6 mb-2 text-2xl">{sponsor.name}</h2>
+                    {sponsor.description && <p>{sponsor.description}</p>}
+                </div>
+            ))}
+        </div>
+    </div>
+))}

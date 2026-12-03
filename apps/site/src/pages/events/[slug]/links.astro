@@ -1,0 +1,66 @@
+---
+import Layout from "src/layout.astro";
+import { getEventPaths, type EventPage } from "@/lib/events";
+import MainDirectory from "@/components/directory/main.astro";
+
+interface Props {
+    pageData: EventPage;
+}
+
+export async function getStaticPaths() {
+    return getEventPaths();
+}
+
+const { pageData } = Astro.props;
+
+const links = (pageData.links ?? []).flatMap(({ url, ...link }) => {
+    // an entry saved without a URL has nowhere to go
+    if (!url) return [];
+
+    let host;
+
+    try {
+        host = new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+        host = url.replace(/^\//, "");
+    }
+
+    const isExternal = /^https?:\/\//.test(url);
+
+    return [{ ...link, url, host, isExternal }];
+});
+
+const hasLinks = links.length > 0;
+
+const breadcrumbs = [
+    {
+        link: "/events",
+        name: "Events",
+    },
+    {
+        link: `/events/${pageData.slug.current}`,
+        name: pageData.name,
+    },
+    {
+        link: "",
+        name: "Links",
+    },
+];
+---
+
+<Layout
+    title={`Links`}
+    desc={`Common links for ${pageData.name}`}
+    breadcrumbs={breadcrumbs}
+    showInfo
+>
+    {
+        hasLinks ? (
+            <MainDirectory pages={links} grids={3} parent="events" />
+        ) : (
+            <div class="max-w-6xl px-5 mx-auto my-10 text-center text-slate-400">
+                <p class="text-lg">No links for now</p>
+            </div>
+        )
+    }
+</Layout>

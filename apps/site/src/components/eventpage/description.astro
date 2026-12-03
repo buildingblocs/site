@@ -1,0 +1,12 @@
+---
+import { PortableText } from "astro-portabletext";
+import { sharedMarks } from "@/components/sanity/blocks";
+
+const { value } = Astro.props;
+---
+
+{value && value.length > 0 && (
+    <div class="space-y-4 leading-relaxed [&_p:empty]:hidden [&_a]:text-orange-400 [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-orange-300 [&_strong]:text-white [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:list-inside [&_ol]:list-decimal [&_ol]:list-inside [&_li]:leading-7 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-white [&_blockquote]:border-l-2 [&_blockquote]:border-slate-500 [&_blockquote]:pl-4 [&_blockquote]:italic">
+        <PortableText value={value} components={{ mark: sharedMarks }} />
+    </div>
+)}

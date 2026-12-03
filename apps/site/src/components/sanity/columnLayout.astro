@@ -1,0 +1,39 @@
+---
+import { PortableText } from "astro-portabletext";
+import { sharedBlocks, sharedMarks } from "@/components/sanity/blocks";
+import type { Page } from "@/sanity.types.ts";
+
+type ColumnLayoutBlock = Extract<
+    NonNullable<Page["content"]>[number],
+    { _type: "columnLayout" }
+>;
+
+interface Props {
+    node: ColumnLayoutBlock;
+}
+
+const { node } = Astro.props;
+
+const components = { type: sharedBlocks, mark: sharedMarks };
+
+// Studio allows 2 to 4 columns
+const gridColumns: Record<number, string> = {
+    3: "md:grid-cols-3",
+    4: "sm:grid-cols-2 lg:grid-cols-4",
+};
+const columns = node.columns ?? [];
+---
+
+<style>
+    div :global(h2) {
+        width: 100%;
+    }
+</style>
+
+<div class:list={["grid grid-cols-1 gap-5 sm:gap-10 my-10", gridColumns[columns.length] ?? "md:grid-cols-2"]}>
+    {columns.map((column) => (
+        <div class="min-w-0 flex flex-col gap-y-2 sm:gap-y-4 justify-center items-center">
+            {column.content && <PortableText value={column.content} components={components} />}
+        </div>
+    ))}
+</div>

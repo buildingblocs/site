@@ -1,0 +1,52 @@
+---
+import type { DocsNode } from "@/lib/pages";
+import { ChevronRightIcon } from "@radix-ui/react-icons";
+import Tree from "./tree.astro";
+
+interface Props {
+    nodes: DocsNode[];
+    currentUrl: string;
+}
+
+const { nodes, currentUrl } = Astro.props;
+
+const contains = (node: DocsNode, url: string): boolean =>
+    node.url === url || node.children.some((child) => contains(child, url));
+
+const linkClass = (active: boolean) =>
+    active
+        ? "block rounded-md px-2 py-1 bg-slate-800 text-white font-medium"
+        : "block rounded-md px-2 py-1 text-slate-300 hover:bg-slate-800/60 hover:text-white";
+---
+
+<ul class="flex flex-col gap-y-0.5 text-sm">
+    {nodes.map((node) => (
+        <li>
+            {node.children.length > 0 ? (
+                <details open={contains(node, currentUrl)} class="group">
+                    <summary class="flex items-center gap-x-1 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                        <ChevronRightIcon className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-90" aria-hidden="true" />
+                        <a
+                            href={node.url}
+                            class:list={["flex-1", linkClass(node.url === currentUrl)]}
+                            aria-current={node.url === currentUrl ? "page" : undefined}
+                        >
+                            {node.title}
+                        </a>
+                    </summary>
+                    <div class="ml-2 pl-3 border-l border-slate-700 mt-0.5">
+                        <Tree nodes={node.children} currentUrl={currentUrl} />
+                    </div>
+                </details>
+            ) : (
+                <a
+                    href={node.url}
+                    class:list={["ml-5", linkClass(node.url === currentUrl)]}
+                    aria-current={node.url === currentUrl ? "page" : undefined}
+                >
+                    {node.title}
+                </a>
+            )}
+        </li>
+    ))}
+</ul>

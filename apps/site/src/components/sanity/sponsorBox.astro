@@ -1,0 +1,62 @@
+---
+import SanityImg from "@/components/sanity/Image.astro";
+import { SPONSOR_TIERS, type EventSponsor } from "@/lib/events";
+
+interface Props {
+    sponsors?: Array<EventSponsor | null> | null;
+    seeMore?: boolean;
+}
+
+const { sponsors, seeMore = false } = Astro.props;
+
+// Only sponsors that have a logo, one row per tier (Gold first), skipping empty tiers.
+const shown = (sponsors ?? []).flatMap((s) => (s?.sponsor?.logo?.asset ? [s] : []));
+const rows = SPONSOR_TIERS.map((tier) => shown.filter((s) => s.tier === tier)).filter(
+    (row) => row.length > 0,
+);
+---
+
+{rows.length > 0 && (
+    <div class="bg-slate-900/50 rounded-xl px-3 pb-4 pt-2 mt-2 border-white/15 border w-full gap-3 flex flex-col">
+        <div class="text-xs justify-between flex">
+            <p>Proudly supported by:</p>
+            {seeMore && (
+                <a
+                    href="/partners"
+                    class="hover:underline flex items-center justify-center gap-x-1"
+                >
+                    See More
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="lucide lucide-arrow-right-icon lucide-arrow-right"
+                    >
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+            )}
+        </div>
+        {rows.map((row) => (
+            <div class="flex">
+                {row.map((sponsor) => (
+                    <div class="flex-1 flex justify-center items-center">
+                        <SanityImg
+                            raw={false}
+                            alt={sponsor.sponsor!.name}
+                            asset={sponsor.sponsor!.logo!.asset!}
+                            className="h-10 object-contain max-w-full"
+                        />
+                    </div>
+                ))}
+            </div>
+        ))}
+    </div>
+)}

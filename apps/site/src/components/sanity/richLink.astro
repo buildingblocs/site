@@ -1,0 +1,15 @@
+---
+import { getLinkResolver } from "@/lib/links";
+import ExternalIcon from "@/components/sanity/externalIcon.astro";
+
+const { node } = Astro.props;
+const link = (await getLinkResolver())(node.markDef);
+---
+
+{link ? (
+    <a href={link.href} class="flex items-center gap-1">
+        <slot />{link.external && <ExternalIcon />}
+    </a>
+) : (
+    <slot />
+)}

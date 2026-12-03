@@ -1,0 +1,17 @@
+---
+import type { Props as $, TypedObject } from "astro-portabletext/types";
+import Image from "./Image.astro";
+
+type ImageProps = Parameters<typeof Image>[0];
+
+export type Props = $<ImageProps & TypedObject>;
+
+const { node /*, isInline */ } = Astro.props;
+---
+{node.asset && (
+    <Image {...node} raw={false}
+           sizes="(max-width: 640px) 100vw, (max-width: 768px) 448px, (max-width: 1024px) 512px, 576px"
+           widths={[360, 480, 648, 768, 960, 1152]}
+           className="w-auto h-auto max-w-[min(100%,36rem)] max-h-96 rounded-xl border border-slate-700"
+    />
+)}
