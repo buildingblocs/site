@@ -1,7 +1,7 @@
 ---
 import { PortableText } from "astro-portabletext";
 import { sharedBlocks, sharedMarks } from "@/components/sanity/blocks";
-import type { Page } from "@/sanity.types.ts";
+import type { Page } from "@bbcs/sanity-types";
 
 type ColumnLayoutBlock = Extract<
     NonNullable<Page["content"]>[number],

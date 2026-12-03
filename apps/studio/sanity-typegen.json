@@ -1,0 +1,4 @@
+{
+  "schema": "schema.json",
+  "generates": "../../packages/sanity-types/sanity.types.ts"
+}

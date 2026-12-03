@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils.ts";
 import NavDropdown from "@/components/nav/dropdown.tsx";
 import NavDropdownLink from "@/components/nav/dropdownLink.tsx";
-import type { SiteInfo } from "@/sanity.types";
+import type { SiteInfo } from "@bbcs/sanity-types";
 import type { NavAction, NavEmpty, NavMenuItem } from "@/lib/nav";
 
 export type NavQuery = {

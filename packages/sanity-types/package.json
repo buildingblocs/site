@@ -1,0 +1,16 @@
+{
+  "name": "@bbcs/sanity-types",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "TypeScript types generated from the Sanity schema in apps/studio. Regenerate with: pnpm --filter studio typegen",
+  "exports": {
+    ".": "./sanity.types.ts"
+  },
+  "prettier": {
+    "bracketSpacing": false,
+    "printWidth": 100,
+    "semi": false,
+    "singleQuote": true
+  }
+}

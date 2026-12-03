@@ -1,6 +1,6 @@
 // Turns the navbar menu from the CMS into plain data for the Nav island.
 // Only `import type` here, so the tests can load this file straight into Node.
-import type { SiteInfo } from "@/sanity.types";
+import type { SiteInfo } from "@bbcs/sanity-types";
 import type { LinkValue, ResolvedLink } from "@/lib/links";
 import type { SiteEvent } from "@/lib/site";
 

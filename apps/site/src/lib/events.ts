@@ -1,6 +1,6 @@
 import { sanityClient } from "sanity:client";
 import type { SanityImageSource } from "@sanity/image-url";
-import type { Event } from "@/sanity.types";
+import type { Event } from "@bbcs/sanity-types";
 import type { Day } from "@/components/eventpage/UniversalDirections";
 import { cached, trimSlug } from "@/lib/utils";
 

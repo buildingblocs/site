@@ -1,6 +1,6 @@
 import { sanityClient } from "sanity:client";
 import type { SanityImageSource } from "@sanity/image-url";
-import type { Event, SiteInfo } from "@/sanity.types";
+import type { Event, SiteInfo } from "@bbcs/sanity-types";
 import { EVENT_ORDER } from "@/lib/events";
 import { cached, trimSlug } from "@/lib/utils";
 import type { SanityPage } from "@/lib/pages";

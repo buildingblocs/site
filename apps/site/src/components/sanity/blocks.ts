@@ -5,7 +5,7 @@ import RichLink from "@/components/sanity/richLink.astro";
 import PartnersBlock from "@/components/sanity/partnersBlock.astro";
 
 // Custom blocks allowed both in page content and inside columns.
-// Keep in step with site-studio/components/block.ts.
+// Keep in step with apps/studio/components/block.ts.
 export const sharedBlocks = {
     blockImage: ContentImg,
     imageCover: ImageCover,
