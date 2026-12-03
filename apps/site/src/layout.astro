@@ -1,5 +1,7 @@
 ---
 import "./styles.css";
+import { stegaClean } from "@sanity/client/stega";
+import { VisualEditing } from "@sanity/astro/visual-editing";
 import Nav from "./components/nav/component.tsx";
 import Footer from "./components/footer.astro";
 import SiteBreadcrumb from "./components/breadcrumb";
@@ -14,6 +16,9 @@ import { getNavMenu } from "@/lib/menu";
 import { imageUrlFor } from "@/lib/image";
 
 const { title, showInfo, desc, breadcrumbs, image } = Astro.props;
+// Stega-encoded text must not reach <title> or <meta>.
+const cleanTitle = typeof title === "string" ? stegaClean(title) : title;
+const cleanDesc = typeof desc === "string" ? stegaClean(desc) : desc;
 const site = await getSiteData(Astro.locals.sanity);
 const { banner, featured } = site.siteInfo?.nav ?? {};
 const nav = { menu: await getNavMenu(Astro.locals.sanity), siteInfo: { nav: { banner, featured } } };
@@ -27,7 +32,7 @@ const shareImageUrl = shareImage
     ? imageUrlFor(shareImage, false, { width: 1200, height: 630, fit: "crop", format: "jpg" })
     : undefined;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const fullTitle = `${title} | BuildingBloCS`;
+const fullTitle = `${cleanTitle} | BuildingBloCS`;
 
 const isHome = Astro.url.pathname === "/";
 ---
@@ -37,19 +42,19 @@ const isHome = Astro.url.pathname === "/";
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width" />
         <meta name="generator" content={Astro.generator} />
-        <meta name="description" content={desc} />
+        <meta name="description" content={cleanDesc} />
         <link rel="canonical" href={canonical} />
         <meta property="og:site_name" content="BuildingBloCS" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={fullTitle} />
         <meta property="og:url" content={canonical} />
-        {desc && <meta property="og:description" content={desc} />}
+        {desc && <meta property="og:description" content={cleanDesc} />}
         {shareImageUrl && <meta property="og:image" content={shareImageUrl} />}
         {shareImageUrl && <meta property="og:image:width" content="1200" />}
         {shareImageUrl && <meta property="og:image:height" content="630" />}
         <meta name="twitter:card" content={shareImageUrl ? "summary_large_image" : "summary"} />
         <meta name="twitter:title" content={fullTitle} />
-        {desc && <meta name="twitter:description" content={desc} />}
+        {desc && <meta name="twitter:description" content={cleanDesc} />}
         {shareImageUrl && <meta name="twitter:image" content={shareImageUrl} />}
         <link rel="sitemap" href="/sitemap-index.xml" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -82,5 +87,6 @@ const isHome = Astro.url.pathname === "/";
         </div>
 
         <Footer />
+        <VisualEditing enabled={Astro.locals.draftMode} />
     </body>
 </html>

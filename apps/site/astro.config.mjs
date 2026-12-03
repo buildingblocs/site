@@ -9,6 +9,16 @@ import tailwindcss from "@tailwindcss/vite";
 // The preview server (visual editing) renders on request; the public site stays static.
 const PREVIEW = process.env.SANITY_PREVIEW === "true";
 
+// Adds the draft-mode enable route to the preview build only; the static build never sees it.
+const draftModeRoute = {
+    name: "draft-mode-route",
+    hooks: {
+        "astro:config:setup": ({ injectRoute }) => {
+            injectRoute({ pattern: "/api/draft-mode/enable", entrypoint: "./src/preview/enable.ts", prerender: false });
+        },
+    },
+};
+
 // https://astro.build/config
 export default defineConfig({
     site: "https://buildingblocs.sg",
@@ -53,6 +63,7 @@ export default defineConfig({
             // Modes: 'dev' | 'build' | 'always'
             // logClientRequests: "dev"
         }),
+        ...(PREVIEW ? [draftModeRoute] : []),
     ],
 
     vite: {

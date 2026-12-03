@@ -1,4 +1,5 @@
 import type { SanityClient } from "@sanity/client";
+import { stegaClean } from "@sanity/client/stega";
 import { cached } from "@/lib/cache";
 import { trimSlug } from "@/lib/utils";
 
@@ -224,7 +225,7 @@ export function buildFooterPageLinks(
     });
 
     const homeIndex = standaloneLinks.findIndex(
-        (link) => link.title.toLowerCase() === "home" || link.url === "/"
+        (link) => stegaClean(link.title).toLowerCase() === "home" || link.url === "/"
     );
 
     let finalStandaloneLinks: FooterLink[] = [];
