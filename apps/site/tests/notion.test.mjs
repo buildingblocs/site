@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchAllRows, getTeam, isFresh, photoIsReachable } from "../src/lib/notion.ts";
+import { fetchAllRows, getTeam, isFresh, photoIsReachable, photoLooksUsable } from "../src/lib/notion.ts";
 
 const rows = (n, from = 0) => Array.from({ length: n }, (_, i) => ({ id: `r${from + i}`, properties: {} }));
 
@@ -145,4 +145,10 @@ test("a rejected load is not reused", async () => {
     const team = await getTeam("reject-db", opts);
     assert.equal(loads, 2);
     assert.equal(team.length, 1);
+});
+
+test("preview trusts https photo links without downloading them", async () => {
+    assert.equal(await photoLooksUsable("https://prod-files-secure.s3.amazonaws.com/a.jpg"), true);
+    assert.equal(await photoLooksUsable("http://example.com/a.jpg"), false);
+    assert.equal(await photoLooksUsable("not a url"), false);
 });

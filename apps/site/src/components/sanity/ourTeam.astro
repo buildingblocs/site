@@ -2,7 +2,7 @@
 import { getImage } from "astro:assets";
 import Card from "@/components/team/card.astro";
 import blank from "@/img/team/blank.webp";
-import { getTeam } from "@/lib/notion";
+import { getTeam, photoIsReachable, photoLooksUsable } from "@/lib/notion";
 import { IS_PREVIEW } from "@/lib/preview";
 
 interface Props {
@@ -14,6 +14,7 @@ const { node } = Astro.props;
 // Fetched from Notion at build time; fails the build with a clear message if it can't.
 const team = await getTeam(node?.databaseId ?? "", {
     maxAgeMs: IS_PREVIEW ? 30 * 60_000 : Infinity,
+    checkPhoto: IS_PREVIEW ? photoLooksUsable : photoIsReachable,
 });
 
 // The build downloads each photo and serves its own resized copy, so Notion's expiring links

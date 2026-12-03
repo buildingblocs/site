@@ -72,6 +72,18 @@ function token(): string | undefined {
     return (import.meta as any).env?.NOTION_TOKEN ?? process.env.NOTION_TOKEN;
 }
 
+// The preview site doesn't download photos to check them: that took ~10 s for a full team and
+// could time out a Netlify function. Netlify's image service fetches each photo itself when the
+// page is viewed, so a broken photo just shows as broken in preview. The public build keeps the
+// full check (photoIsReachable).
+export async function photoLooksUsable(url: string): Promise<boolean> {
+    try {
+        return new URL(url).protocol === "https:";
+    } catch {
+        return false;
+    }
+}
+
 export type ResolvedMember = TeamMember & { photoOk: boolean };
 
 async function fetchMembers(input: string): Promise<TeamMember[]> {
