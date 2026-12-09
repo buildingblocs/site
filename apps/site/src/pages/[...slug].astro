@@ -31,6 +31,8 @@ const { pageData, breadcrumbs, childPages, docs, currentUrl } = props;
 // and falls back to the list of pages. Every other page follows its own settings.
 const hasContent = (pageData.content?.length ?? 0) > 0;
 const showList = pageData.docsMode ? !hasContent : pageData.showList;
+const hasHero = pageData.useImageHero && pageData.imageHero?.some((slide) => slide.asset);
+const noIndex = !pageData.desc?.trim() && !hasHero && !(showList ? childPages.length : hasContent);
 
 const components = {
     type: {
@@ -45,7 +47,7 @@ const formattedTitle = pageData.title
     : "";
 ---
 
-<Layout title={pageData.title} desc={pageData.desc} image={pageData.shareImage ?? pageData.imageHero?.find((slide) => slide.asset)} breadcrumbs={breadcrumbs} showInfo={!pageData.useImageHero}>
+<Layout title={pageData.title} desc={pageData.desc} image={pageData.shareImage ?? pageData.imageHero?.find((slide) => slide.asset)} breadcrumbs={breadcrumbs} showInfo={!pageData.useImageHero} noIndex={noIndex}>
     {pageData.useImageHero && pageData.imageHero && pageData.imageHero.length > 0 && (
         <Embla title={formattedTitle} desc={pageData.desc}>
             {pageData.imageHero.filter((slide: any) => slide.asset).map((slide: any) => (

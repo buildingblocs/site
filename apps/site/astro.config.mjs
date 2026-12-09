@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { defineConfig, envField, fontProviders } from "astro/config";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -8,6 +9,18 @@ import tailwindcss from "@tailwindcss/vite";
 
 // The preview server (visual editing) renders on request; the public site stays static.
 const PREVIEW = process.env.SANITY_PREVIEW === "true";
+
+/** @type {URL} */
+let pageOutput;
+
+const sitemapPageOutput = {
+    name: "sitemap-page-output",
+    hooks: {
+        "astro:build:generated": ({ dir }) => {
+            pageOutput = dir;
+        },
+    },
+};
 
 // Adds the draft-mode enable route to the preview build only; the static build never sees it.
 const draftModeRoute = {
@@ -54,7 +67,18 @@ export default defineConfig({
 
     integrations: [
         react(),
-        sitemap(),
+        ...(PREVIEW ? [] : [
+            sitemapPageOutput,
+            sitemap({
+                async serialize(item) {
+                    // Use the rendered robots meta tag so CMS edits update both outputs.
+                    const path = new URL(item.url).pathname.replace(/\/$/, "");
+                    const html = await readFile(new URL(`.${path}/index.html`, pageOutput), "utf8");
+                    if (html.includes('<meta name="robots" content="noindex">')) return;
+                    return item;
+                },
+            }),
+        ]),
         sanity({
             projectId: "oovnxnpf",
             dataset: "production",
