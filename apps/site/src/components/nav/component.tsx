@@ -155,6 +155,11 @@ export default function Nav({
     return (
         <div
             data-site-nav
+            data-featured={
+                data?.siteInfo?.nav?.featured?.showFeatured && data.featuredLink
+                    ? ""
+                    : undefined
+            }
             className={cn(
                 "top-0 inset-x-0 z-20 mb-4 pointer-events-none",
                 pathname === "/" ? "fixed" : "sticky",
@@ -177,9 +182,9 @@ export default function Nav({
                     {data.siteInfo.nav.banner.message}
                 </div>
             )}
-            <div className="h-15 pr-3 md:pl-7 flex-row-reverse md:flex-row flex gap-x-4">
+            <div className="h-15 px-3 md:pl-7 md:pr-3 flex-row-reverse md:flex-row flex gap-x-2 lg:gap-x-4">
                 {/* first nav pill */}
-                <div className="pointer-events-auto px-5 md:px-4 rounded-full mt-4 bg-slate-900/50 backdrop-filter backdrop-blur-[2px] button gap-x-4 md:gap-x-2 flex items-center">
+                <div data-nav-pill className="pointer-events-auto shrink-0 px-5 md:px-4 rounded-full mt-4 bg-slate-900/50 backdrop-filter backdrop-blur-[2px] button gap-x-4 md:gap-x-2 flex items-center">
                     {/* logo */}
                     <a href="/">
                         <img

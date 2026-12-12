@@ -55,7 +55,7 @@ const hasContent = hasEventContent(pageData);
 <Layout title={pageData.name} desc={pageData.excerpts?.excerpt} image={pageData.shareImage} noIndex={!hasContent}>
     <div class="max-w-6xl flex mx-auto mb-10 gap-x-8 lg:gap-x-16 md:flex-row flex-col gap-y-10 pt-0 px-6">
         <div class="flex-1 gap-y-8 flex flex-col">
-            <div class="mr-25">
+            <div>
                 <SiteBreadcrumb breadcrumb={breadcrumbs} />
                 <h1 class="text-5xl leading-14">{pageData.name}</h1>
             </div>

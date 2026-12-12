@@ -1,5 +1,5 @@
 ---
-import { ChevronDownIcon } from "@radix-ui/react-icons";
+import { ChevronDownIcon, ReaderIcon } from "@radix-ui/react-icons";
 import type { DocsSection } from "@/lib/pages";
 import Tree from "./tree.astro";
 
@@ -9,7 +9,6 @@ interface Props {
 }
 
 const { section, currentUrl } = Astro.props;
-const current = section.flat.find((page) => page.url === currentUrl);
 
 // --nav-h is the height of the site's sticky top bar (banner + nav), measured in the script
 // below, so the sidebar always sticks just underneath it.
@@ -18,17 +17,20 @@ const below = "var(--nav-h, 6.25rem)";
 
 <nav
     aria-label={`${section.root.title} pages`}
-    class="sticky z-10 -mx-5 px-5 bg-slate-950 lg:mx-0 lg:px-0 lg:bg-transparent lg:self-start lg:overflow-y-auto lg:pr-2"
+    class="sticky z-10 lg:self-start lg:overflow-y-auto lg:pr-2"
     style={`top: ${below}; --docs-top: ${below};`}
     data-docs-nav
 >
-    <!-- small screens: a menu bar that stays under the top bar -->
-    <details class="lg:hidden rounded-xl border border-slate-700 bg-slate-900 my-2 group">
-        <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-x-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
-            <span class="truncate">{current?.title ?? section.root.title}</span>
-            <ChevronDownIcon className="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+    <!-- small screens: a pill pinned in the top bar beside the logo pill; when the featured pill
+         is showing too, it shrinks to just its icon, between the two -->
+    <details class="lg:hidden relative w-fit max-w-full group" data-docs-pill>
+        <summary class="cursor-pointer list-none h-11 px-5 pr-4 rounded-full bg-slate-900/50 hover:bg-slate-800/50 transition backdrop-filter backdrop-blur-[2px] button flex items-center gap-x-3 font-medium [&::-webkit-details-marker]:hidden">
+            <!-- a document, not a hamburger: the site menu button already uses that -->
+            <ReaderIcon className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span class="truncate" data-docs-label>Browse pages</span>
+            <ChevronDownIcon className="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" data-docs-chevron />
         </summary>
-        <div class="px-3 pb-3 max-h-[60vh] overflow-y-auto">
+        <div class="absolute left-0 top-full mt-2 w-80 max-w-[calc(100vw-2.5rem)] p-2 max-h-[60vh] overflow-y-auto rounded-2xl bg-slate-900 ring-1 ring-white/15 shadow-xl">
             <Tree nodes={[section.root]} currentUrl={currentUrl} />
         </div>
     </details>
@@ -44,25 +46,204 @@ const below = "var(--nav-h, 6.25rem)";
             max-height: calc(100vh - var(--docs-top) - 2rem);
         }
     }
+
+    /* Below lg the docs pill is pinned in the top bar (position: fixed), level with the logo pill
+       (h-11, bottom-aligned with the bar), so the sticky wrapper is empty there. */
+    @media (max-width: 1023.98px) {
+        [data-docs-pill] {
+            position: fixed;
+            margin: 0;
+            top: calc(var(--nav-h, 3.75rem) - 2.75rem);
+        }
+
+        /* Featured pill on: the docs pill is just its icon, a 2.75rem circle, and the logo pill
+           gets a margin on the featured pill's side to open a gap for it (see below): the icon
+           plus the row's 0.5rem gap (the nav's gap-x-2 below lg). */
+        :root:has([data-site-nav][data-featured]) [data-docs-pill] > summary {
+            width: 2.75rem;
+            padding: 0;
+            justify-content: center;
+        }
+        :root:has([data-site-nav][data-featured]) [data-docs-pill] > summary {
+            position: relative;
+        }
+        :root:has([data-site-nav][data-featured]) [data-docs-pill] > summary > svg:first-child {
+            width: 1.125rem;
+            height: 1.125rem;
+            color: var(--color-slate-200);
+            translate: 0 -0.1875rem;
+        }
+        /* a tiny arrow tucked under the icon, taken out of the layout so the circle keeps its size */
+        :root:has([data-site-nav][data-featured]) [data-docs-chevron] {
+            position: absolute;
+            left: 50%;
+            bottom: 0.3125rem;
+            width: 0.625rem;
+            height: 0.625rem;
+            translate: -50% 0;
+        }
+        :root:has([data-site-nav][data-featured]) [data-docs-label] {
+            /* still read out by screen readers */
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        [data-docs-pill][open] > summary {
+            background-color: color-mix(in oklab, var(--color-slate-800) 50%, transparent);
+        }
+    }
+
+    /* Phones put the logo pill on the right, so the docs pill hugs it from the left, with its menu
+       opening right-aligned. */
+    @media (max-width: 767.98px) {
+        [data-docs-pill] {
+            right: calc(var(--nav-pill-from-right, 7rem) + 0.5rem);
+            max-width: calc(var(--nav-pill-left, 100vw) - 1.25rem);
+        }
+        [data-docs-pill] > div {
+            left: auto;
+            right: 0;
+            transform-origin: top right;
+        }
+        /* the icon is too far left to hang the menu off its own right edge, so line the menu up
+           with the logo pill's right edge instead */
+        :root:has([data-site-nav][data-featured]) [data-docs-pill] > div {
+            right: calc(0.25rem - var(--nav-pill-from-right, 7rem));
+            max-width: calc(100vw - 1.5rem);
+        }
+        :global(:root:has([data-docs-pill]) [data-site-nav][data-featured] [data-nav-pill]) {
+            margin-left: 3.25rem;
+        }
+    }
+
+    /* From md up the logo pill is on the left, so the docs pill goes after it, with its menu
+       right-aligned so it stays on screen. */
+    @media (min-width: 768px) and (max-width: 1023.98px) {
+        [data-docs-pill] {
+            left: calc(var(--nav-pill-right, 0px) + 0.5rem);
+            max-width: calc(100vw - var(--nav-pill-right, 0px) - 1.25rem);
+        }
+        [data-docs-pill] > div {
+            left: auto;
+            right: 0;
+            transform-origin: top right;
+        }
+        :global(:root:has([data-docs-pill]) [data-site-nav][data-featured] [data-nav-pill]) {
+            margin-right: 3.25rem;
+        }
+    }
+
+    /* The page menu grows out of the pill when it opens and shrinks back into it when it closes
+       (the script sets data-closing and waits for the animation before closing the details). */
+    /* :where() keeps this below the right-aligned rules above, which switch it to top right */
+    :where([data-docs-pill]) > div {
+        transform-origin: top left;
+    }
+    [data-docs-pill][open] > div {
+        animation: docs-menu-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-docs-pill][data-closing] > div {
+        animation: docs-menu-out 120ms ease-in forwards;
+    }
+    [data-docs-pill][data-closing] summary > :last-child {
+        rotate: 0deg;
+    }
+    @keyframes docs-menu-in {
+        from {
+            opacity: 0;
+            transform: translateY(-0.375rem) scale(0.96);
+        }
+    }
+    @keyframes docs-menu-out {
+        to {
+            opacity: 0;
+            transform: translateY(-0.375rem) scale(0.96);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        [data-docs-pill][open] > div,
+        [data-docs-pill][data-closing] > div {
+            animation: none;
+        }
+    }
 </style>
 
 <script>
-    // Keep --nav-h equal to the height of the sticky site nav (it changes with the banner).
+    // Keep --nav-h equal to the height of the sticky site nav (it changes with the banner), and
+    // --nav-pill-* on where its logo pill sits, so the mobile docs pill can sit beside it.
+    // These live on <html>'s inline style, which Astro's page swap resets, so they are set again
+    // after every swap, not only when the (persisted) nav element changes.
     let observer: ResizeObserver | undefined;
     let observed: Element | null = null;
 
-    const track = () => {
+    const measure = () => {
         const nav = document.querySelector("[data-site-nav]");
-        if (!nav || nav === observed) return;
-        observer?.disconnect();
-        observed = nav;
-        const set = () =>
-            document.documentElement.style.setProperty("--nav-h", `${nav.getBoundingClientRect().height}px`);
-        set();
-        observer = new ResizeObserver(set);
-        observer.observe(nav);
+        if (!nav) return;
+        const root = document.documentElement.style;
+        root.setProperty("--nav-h", `${nav.getBoundingClientRect().height}px`);
+        const pill = nav.querySelector("[data-nav-pill]")?.getBoundingClientRect();
+        if (pill) {
+            root.setProperty("--nav-pill-left", `${pill.left}px`);
+            root.setProperty("--nav-pill-right", `${pill.right}px`);
+            root.setProperty("--nav-pill-from-right", `${document.documentElement.clientWidth - pill.left}px`);
+        }
     };
 
+    const track = () => {
+        const nav = document.querySelector("[data-site-nav]");
+        if (nav && nav !== observed) {
+            observer?.disconnect();
+            observed = nav;
+            observer = new ResizeObserver(measure);
+            observer.observe(nav);
+            const pill = nav.querySelector("[data-nav-pill]");
+            if (pill) observer.observe(pill);
+        }
+        measure();
+    };
+
+    // Close the open docs menu on a tap outside it, a tap on its pill, or Escape, letting the
+    // close animation play first.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const closeMenu = (menu: HTMLDetailsElement) => {
+        if (menu.hasAttribute("data-closing")) return;
+        const panel = menu.querySelector(":scope > div");
+        if (reduceMotion.matches || !panel) {
+            menu.open = false;
+            return;
+        }
+        menu.setAttribute("data-closing", "");
+        panel.addEventListener(
+            "animationend",
+            () => {
+                menu.removeAttribute("data-closing");
+                menu.open = false;
+            },
+            { once: true },
+        );
+    };
+    const close = (event: Event) => {
+        const open = document.querySelector<HTMLDetailsElement>("[data-docs-pill][open]");
+        if (!open) return;
+        if (event instanceof KeyboardEvent) {
+            if (event.key === "Escape") closeMenu(open);
+            return;
+        }
+        const target = event.target as Element;
+        if (target.closest("[data-docs-pill] > summary")) {
+            event.preventDefault();
+            closeMenu(open);
+        } else if (!open.contains(target)) {
+            closeMenu(open);
+        }
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+
+    document.addEventListener("astro:after-swap", track);
     document.addEventListener("astro:page-load", track);
     track();
 </script>
