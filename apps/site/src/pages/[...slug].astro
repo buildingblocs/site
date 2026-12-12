@@ -1,6 +1,7 @@
 ---
 import { sanityClient } from "sanity:client";
 import { IS_PREVIEW } from "@/lib/preview";
+import { hasPortableContent, hasText } from "@/lib/content";
 import { findRoute } from "@/lib/route";
 import Layout from "../layout.astro";
 import Embla from "../components/index/embla.astro";
@@ -29,10 +30,11 @@ const { pageData, breadcrumbs, childPages, docs, currentUrl } = props;
 
 // In a documentation section, the section's top page shows its own content when it has any,
 // and falls back to the list of pages. Every other page follows its own settings.
-const hasContent = (pageData.content?.length ?? 0) > 0;
+const hasContent = hasPortableContent(pageData.content);
 const showList = pageData.docsMode ? !hasContent : pageData.showList;
-const hasHero = pageData.useImageHero && pageData.imageHero?.some((slide) => slide.asset);
-const noIndex = !pageData.desc?.trim() && !hasHero && !(showList ? childPages.length : hasContent);
+const slides = (pageData.imageHero ?? []).filter((slide) => slide.asset);
+const hasIntro = pageData.useImageHero ? slides.length > 0 : hasText(pageData.desc);
+const noIndex = !hasIntro && !(showList ? childPages.length > 0 : hasContent);
 
 const components = {
     type: {
@@ -47,10 +49,10 @@ const formattedTitle = pageData.title
     : "";
 ---
 
-<Layout title={pageData.title} desc={pageData.desc} image={pageData.shareImage ?? pageData.imageHero?.find((slide) => slide.asset)} breadcrumbs={breadcrumbs} showInfo={!pageData.useImageHero} noIndex={noIndex}>
-    {pageData.useImageHero && pageData.imageHero && pageData.imageHero.length > 0 && (
+<Layout title={pageData.title} desc={pageData.desc} image={pageData.shareImage ?? slides[0]} breadcrumbs={breadcrumbs} showInfo={!pageData.useImageHero} noIndex={noIndex}>
+    {pageData.useImageHero && slides.length > 0 && (
         <Embla title={formattedTitle} desc={pageData.desc}>
-            {pageData.imageHero.filter((slide: any) => slide.asset).map((slide: any) => (
+            {slides.map((slide) => (
                 <div class="embla__slide flex min-h-[90vh] min-w-full opacity-50">
                     <SanityImage
                         asset={slide.asset}

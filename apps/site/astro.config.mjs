@@ -4,20 +4,28 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import netlify from "@astrojs/netlify";
 import sanity from "@sanity/astro";
+import { parse } from "node-html-parser";
 
 import tailwindcss from "@tailwindcss/vite";
 
 // The preview server (visual editing) renders on request; the public site stays static.
 const PREVIEW = process.env.SANITY_PREVIEW === "true";
 
-/** @type {URL} */
-let pageOutput;
-
-const sitemapPageOutput = {
-    name: "sitemap-page-output",
+// Run before @astrojs/sitemap. A URL like /c%23/ doesn't necessarily decode
+// to the directory Astro wrote. Read the emitted files and use their canonical URLs.
+const indexableUrls = new Set();
+const collectIndexablePages = {
+    name: "collect-indexable-pages",
     hooks: {
-        "astro:build:generated": ({ dir }) => {
-            pageOutput = dir;
+        "astro:build:done": async ({ assets }) => {
+            indexableUrls.clear();
+            for (const file of [...assets.values()].flat()) {
+                if (!file.pathname.endsWith(".html")) continue;
+                const head = parse(await readFile(file, "utf8")).querySelector("head");
+                if (!head || head.querySelector('meta[name="robots"][content~="noindex"]')) continue;
+                const canonical = head.querySelector('link[rel="canonical"]')?.getAttribute("href");
+                if (canonical) indexableUrls.add(canonical);
+            }
         },
     },
 };
@@ -68,16 +76,8 @@ export default defineConfig({
     integrations: [
         react(),
         ...(PREVIEW ? [] : [
-            sitemapPageOutput,
-            sitemap({
-                async serialize(item) {
-                    // Use the rendered robots meta tag so CMS edits update both outputs.
-                    const path = new URL(item.url).pathname.replace(/\/$/, "");
-                    const html = await readFile(new URL(`.${path}/index.html`, pageOutput), "utf8");
-                    if (html.includes('<meta name="robots" content="noindex">')) return;
-                    return item;
-                },
-            }),
+            collectIndexablePages,
+            sitemap({ filter: (url) => indexableUrls.has(url) }),
         ]),
         sanity({
             projectId: "oovnxnpf",

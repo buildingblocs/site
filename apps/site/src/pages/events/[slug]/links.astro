@@ -20,7 +20,7 @@ const { pageData } = props;
 
 const links = (pageData.links ?? []).flatMap(({ url, ...link }) => {
     // an entry saved without a URL has nowhere to go
-    if (!url) return [];
+    if (!url?.trim()) return [];
 
     let host;
 
