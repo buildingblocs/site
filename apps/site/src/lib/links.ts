@@ -22,7 +22,7 @@ const getTargets = cached(async (client) => {
     const { pages, events } = await getSiteData(client);
     const map = new Map<string, string>();
 
-    const { pagePaths } = computePagePathsAndHierarchy(pages);
+    const { pagePaths } = computePagePathsAndHierarchy(pages, events);
     pagePaths.forEach((path, id) => map.set(id, `/${path}`));
     for (const event of events) {
         if (event.slug.current) map.set(event._id, `/events/${event.slug.current}`);
