@@ -11,6 +11,7 @@ import SanityImg from "@/components/sanity/Image.astro";
 import SponsorBox from "@/components/sanity/sponsorBox.astro";
 import Description from "@/components/eventpage/description.astro";
 import SiteBreadcrumb from "@/components/breadcrumb";
+import { hasDirectionSteps, hasEventContent, hasText } from "@/lib/content";
 import { getEventPaths, type EventPage } from "@/lib/events";
 
 interface Props {
@@ -39,6 +40,10 @@ const breadcrumbs = [
 // Editors can publish with any of these missing, so don't assume they exist.
 const slides = (pageData.prospectus ?? []).filter((s) => s.asset && s.dimensions);
 const faqs = pageData.faqs ?? [];
+const canRegister = pageData.status === "open" && hasText(pageData.signupForm);
+const hasDirections = hasDirectionSteps(pageData.directions);
+const hasLinks = pageData.links?.some((link) => hasText(link.url));
+const hasContent = hasEventContent(pageData);
 ---
 
 <style>
@@ -47,7 +52,7 @@ const faqs = pageData.faqs ?? [];
     }
 </style>
 
-<Layout title={pageData.name} desc={pageData.excerpts?.excerpt} image={pageData.shareImage}>
+<Layout title={pageData.name} desc={pageData.excerpts?.excerpt} image={pageData.shareImage} noIndex={!hasContent}>
     <div class="max-w-6xl flex mx-auto mb-10 gap-x-8 lg:gap-x-16 md:flex-row flex-col gap-y-10 pt-0 px-6">
         <div class="flex-1 gap-y-8 flex flex-col">
             <div class="mr-25">
@@ -65,7 +70,7 @@ const faqs = pageData.faqs ?? [];
             </div>
 
             <div class="flex gap-x-3">
-                {pageData.signupForm && pageData.status == "open" && (
+                {canRegister && (
                     <a
                         href={pageData.signupForm}
                         target="_blank"
@@ -80,7 +85,7 @@ const faqs = pageData.faqs ?? [];
                         </Button>
                     </a>
                 )}
-                {pageData.directions && pageData.directions.length > 0 && (
+                {hasDirections && (
                     <a
                         href=`/events/${pageData.slug.current}/directions`
                         class="w-max"
@@ -91,7 +96,7 @@ const faqs = pageData.faqs ?? [];
                         </Button>
                     </a>
                 )}
-                {pageData.links && pageData.links.length > 0 && (
+                {hasLinks && (
                     <a
                         href=`/events/${pageData.slug.current}/links`
                         class="w-max"

@@ -15,7 +15,7 @@ import { getLinkResolver } from "@/lib/links";
 import { getNavMenu } from "@/lib/menu";
 import { imageUrlFor } from "@/lib/image";
 
-const { title, showInfo, desc, breadcrumbs, image } = Astro.props;
+const { title, showInfo, desc, breadcrumbs, image, noIndex } = Astro.props;
 // Stega-encoded text must not reach <title> or <meta>.
 const cleanTitle = typeof title === "string" ? stegaClean(title) : title;
 const cleanDesc = typeof desc === "string" ? stegaClean(desc) : desc;
@@ -43,6 +43,7 @@ const isHome = Astro.url.pathname === "/";
         <meta name="viewport" content="width=device-width" />
         <meta name="generator" content={Astro.generator} />
         <meta name="description" content={cleanDesc} />
+        {noIndex && <meta name="robots" content="noindex" />}
         <link rel="canonical" href={canonical} />
         <meta property="og:site_name" content="BuildingBloCS" />
         <meta property="og:type" content="website" />

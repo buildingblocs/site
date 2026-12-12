@@ -16,6 +16,6 @@ const breadcrumbs = [
 ];
 ---
 
-<Layout title="Events" desc="" breadcrumbs={breadcrumbs} showInfo>
+<Layout title="Events" desc="" breadcrumbs={breadcrumbs} showInfo noIndex={pages.length === 0}>
     <MainDirectory pages={pages} parent="events" />
 </Layout>
