@@ -103,16 +103,13 @@ const below = "var(--nav-h, 6.25rem)";
             right: calc(var(--nav-pill-from-right, 7rem) + 0.5rem);
             max-width: calc(var(--nav-pill-left, 100vw) - 1.25rem);
         }
+        /* the pill is narrower than the menu, so hanging the menu off the pill's own right edge
+           would push it off the left of the screen: line it up with the logo pill's right edge */
         [data-docs-pill] > div {
             left: auto;
-            right: 0;
-            transform-origin: top right;
-        }
-        /* the icon is too far left to hang the menu off its own right edge, so line the menu up
-           with the logo pill's right edge instead */
-        :root:has([data-site-nav][data-featured]) [data-docs-pill] > div {
             right: calc(0.25rem - var(--nav-pill-from-right, 7rem));
             max-width: calc(100vw - 1.5rem);
+            transform-origin: top right;
         }
         :global(:root:has([data-docs-pill]) [data-site-nav][data-featured] [data-nav-pill]) {
             margin-left: 3.25rem;
