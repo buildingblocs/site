@@ -7,7 +7,7 @@ import { getSiteData } from "@/lib/site";
 // The navbar menu as set up under Site Information in the CMS.
 export async function getNavMenu(client: SanityClient): Promise<NavMenuItem[]> {
     const { pages, events, siteInfo } = await getSiteData(client);
-    const { pageMap, pagePaths } = computePagePathsAndHierarchy(pages);
+    const { pageMap, pagePaths } = computePagePathsAndHierarchy(pages, events);
     const href = (id: string) => `/${pagePaths.get(id) ?? ""}`;
 
     return buildNavMenu(siteInfo?.nav?.items, {

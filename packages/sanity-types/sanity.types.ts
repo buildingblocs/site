@@ -272,7 +272,7 @@ export type Page = {
   showList?: boolean
   docsMode?: boolean
   sidebarOrder?: number
-  parent?: PageReference
+  parent?: PageReference | EventReference
   slug?: Slug
   useImageHero?: boolean
   imageHero?: Array<{

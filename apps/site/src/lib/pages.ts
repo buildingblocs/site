@@ -2,6 +2,7 @@ import type { SanityClient } from "@sanity/client";
 import { stegaClean } from "@sanity/client/stega";
 import { cached } from "@/lib/cache";
 import { trimSlug } from "@/lib/utils";
+import { getSiteData } from "@/lib/site";
 
 export type SanityPage = {
     _id: string;
@@ -20,7 +21,12 @@ export type SanityPage = {
     imageHero?: Array<any>;
     shareImage?: any;
     content?: any;
+    // set on the stand-in for an event that has pages inside it
+    isEvent?: boolean;
 };
+
+// An event, as far as the pages inside it care.
+export type PageEvent = { _id: string; name?: string; slug?: { current?: string } };
 
 export interface PageBreadcrumb {
     name: string;
@@ -94,8 +100,14 @@ export interface PageRouteProps {
     currentUrl: string;
 }
 
-export function buildPageMap(pages: SanityPage[]): Map<string, SanityPage> {
-    return new Map(pages.map((page) => [page._id, page]));
+// Events join the map so that pages can sit inside them, under /events/<slug>.
+export function buildPageMap(pages: SanityPage[], events: PageEvent[] = []): Map<string, SanityPage> {
+    const parents = events.flatMap((event): SanityPage[] => {
+        const slug = trimSlug(event.slug?.current ?? "");
+        if (!slug) return [];
+        return [{ _id: event._id, title: event.name ?? "", slug: { current: `events/${slug}` }, isEvent: true }];
+    });
+    return new Map([...parents, ...pages].map((page) => [page._id, page]));
 }
 
 // The page and all its ancestors, outermost first.
@@ -132,12 +144,12 @@ function getPathFromChain(chain: SanityPage[]): string {
         .join("/");
 }
 
-export function computePagePathsAndHierarchy(rawPages: SanityPage[]) {
-    const pageMap = buildPageMap(rawPages);
+export function computePagePathsAndHierarchy(rawPages: SanityPage[], events: PageEvent[] = []) {
+    const pageMap = buildPageMap(rawPages, events);
     const pagePaths = new Map<string, string>();
     const pageHierarchy = new Map<string, SanityPage[]>();
 
-    rawPages.forEach((page) => {
+    pageMap.forEach((page) => {
         const chain = getPageHierarchyChain(page, pageMap);
         pageHierarchy.set(page._id, chain);
         pagePaths.set(page._id, getPathFromChain(chain));
@@ -162,13 +174,14 @@ export function getBreadcrumbsForPage(
     pagePaths: Map<string, string>
 ): PageBreadcrumb[] {
     const chain = pageHierarchy.get(page._id) || [page];
-    return chain.map((chainItem, index) => {
+    const crumbs = chain.map((chainItem, index) => {
         const isLast = index === chain.length - 1;
         return {
             name: chainItem.title,
             link: isLast ? "" : toUrl(chainItem, pagePaths),
         };
     });
+    return chain[0]?.isEvent ? [{ name: "Events", link: "/events" }, ...crumbs] : crumbs;
 }
 
 export function getChildPagesForPage(
@@ -296,7 +309,8 @@ export async function pageRoutes(
         return [];
     }
 
-    const { pagePaths, pageHierarchy } = computePagePathsAndHierarchy(rawPages);
+    const { events } = await getSiteData(client);
+    const { pagePaths, pageHierarchy } = computePagePathsAndHierarchy(rawPages, events);
 
     return rawPages.map((page) => {
         const fullPath = pagePaths.get(page._id) || "";

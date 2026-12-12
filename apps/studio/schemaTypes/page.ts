@@ -2,6 +2,9 @@ import {defineType, defineField} from 'sanity'
 import {customBlock} from '../components/block'
 import {shareImageField} from '../components/shareImage'
 
+// URLs every event already has under /events/<slug>/
+const reservedEventSlugs = ['directions', 'links']
+
 const reservedSlugs = [
   'events',
   'past-years',
@@ -22,14 +25,18 @@ export const pageType = defineType({
   preview: {
     select: {
       title: 'title',
-      parent: 'parent.title',
-      grandparent: 'parent.parent.title',
+      // events have a name instead of a title
+      parentTitle: 'parent.title',
+      parentName: 'parent.name',
+      grandparentTitle: 'parent.parent.title',
+      grandparentName: 'parent.parent.name',
     },
     // "About Us / Team", so editors can see where the page lives
-    prepare({title, parent, grandparent}: {title?: string; parent?: string; grandparent?: string}) {
+    prepare({title, parentTitle, parentName, grandparentTitle, grandparentName}: Record<string, string | undefined>) {
+      const path = [grandparentTitle ?? grandparentName, parentTitle ?? parentName]
       return {
         title,
-        subtitle: [grandparent, parent].filter(Boolean).join(' / ') || undefined,
+        subtitle: path.filter(Boolean).join(' / ') || undefined,
       }
     },
   },
@@ -71,9 +78,11 @@ export const pageType = defineType({
     defineField({
         name: 'parent',
         title: 'Directory',
+        description: 'The page or event this page sits inside. Its URL starts with theirs.',
         type: 'reference',
         to: [
-            { type: 'page' }
+            { type: 'page' },
+            { type: 'event' }
         ],
     }),
     defineField({
@@ -103,10 +112,20 @@ export const pageType = defineType({
             return `"${trimmed}" is already used by the site. Pick another slug or a Directory.`
           }
 
+          const client = context.getClient({apiVersion: '2024-01-01'})
+
+          if (parentRef && reservedEventSlugs.includes(trimmed.toLowerCase())) {
+            const parentType = await client.fetch<string | null>(`*[_id == $parent][0]._type`, {
+              parent: parentRef,
+            })
+            if (parentType === 'event') {
+              return `Every event already has a "${trimmed}" page. Pick another slug.`
+            }
+          }
+
           // two pages in the same place can't share a URL
           const id = (context.document?._id ?? '').replace(/^drafts\./, '')
-          const siblings = await context
-            .getClient({apiVersion: '2024-01-01'})
+          const siblings = await client
             .fetch<Array<{title?: string; slug?: string}>>(
               `*[_type == "page" && !(_id in [$id, "drafts." + $id]) && ((defined($parent) && parent._ref == $parent) || (!defined($parent) && !defined(parent)))]{title, "slug": slug.current}`,
               {id, parent: parentRef ?? null},
