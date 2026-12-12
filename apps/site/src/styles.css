@@ -317,4 +317,10 @@ a:hover {
     .rich-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote) a {
         @apply text-slate-50 underline underline-offset-4;
     }
+
+    /* Long URLs and filenames have nowhere to wrap and would widen the page.
+       `anywhere`, unlike `break-word`, also lets flex items (our links) shrink. */
+    .rich-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote) {
+        @apply wrap-anywhere;
+    }
 }
