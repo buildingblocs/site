@@ -62,6 +62,8 @@ test("llms.txt points readers to the workshop directory and both collections", a
     for (const path of ["/content/", "/content/december/", "/content/june/"]) {
         assert.ok(guide.includes(`](https://buildingblocs.sg${path})`), path);
     }
+    assert.ok(guide.includes("](https://buildingblocs.sg/events/june/)"));
+    assert.ok(!guide.includes("/events/unfinished/"));
 });
 
 test("whitespace and hidden descriptions don't make empty workshops indexable", async () => {

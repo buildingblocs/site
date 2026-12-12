@@ -2,6 +2,7 @@
 import { sanityClient } from "sanity:client";
 import { IS_PREVIEW } from "@/lib/preview";
 import { findRoute } from "@/lib/route";
+import { hasText } from "@/lib/content";
 import Layout from "src/layout.astro";
 import { getEventPaths, type EventPage } from "@/lib/events";
 import MainDirectory from "@/components/directory/main.astro";
@@ -20,7 +21,7 @@ const { pageData } = props;
 
 const links = (pageData.links ?? []).flatMap(({ url, ...link }) => {
     // an entry saved without a URL has nowhere to go
-    if (!url?.trim()) return [];
+    if (!url || !hasText(url)) return [];
 
     let host;
 

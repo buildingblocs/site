@@ -1,12 +1,14 @@
 import type { APIRoute } from "astro";
 import { sanityClient } from "sanity:client";
-import { getSiteData } from "@/lib/site";
+import { hasEventContent } from "@/lib/content";
+import { getEvents } from "@/lib/events";
 
 export const GET: APIRoute = async ({ site }) => {
-    const { events } = await getSiteData(sanityClient);
+    const events = await getEvents(sanityClient);
     const eventLinks = events.flatMap((event) => {
         const name = event.name?.trim();
-        if (!name || !event.slug.current) return [];
+        // Empty events are noindex, so don't point readers at them either.
+        if (!name || !event.slug.current || !hasEventContent(event)) return [];
         const title = name.replace(/\s+/g, " ").replace(/[\\[\]]/g, "\\$&");
         const url = new URL(`/events/${encodeURIComponent(event.slug.current)}/`, site);
         return [`- [${title}](${url})`];

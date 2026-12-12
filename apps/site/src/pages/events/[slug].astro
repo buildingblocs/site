@@ -11,7 +11,7 @@ import SanityImg from "@/components/sanity/Image.astro";
 import SponsorBox from "@/components/sanity/sponsorBox.astro";
 import Description from "@/components/eventpage/description.astro";
 import SiteBreadcrumb from "@/components/breadcrumb";
-import { hasDirectionSteps, hasPortableContent, hasText } from "@/lib/content";
+import { hasDirectionSteps, hasEventContent, hasText } from "@/lib/content";
 import { getEventPaths, type EventPage } from "@/lib/events";
 
 interface Props {
@@ -43,16 +43,7 @@ const faqs = pageData.faqs ?? [];
 const canRegister = pageData.status === "open" && hasText(pageData.signupForm);
 const hasDirections = hasDirectionSteps(pageData.directions);
 const hasLinks = pageData.links?.some((link) => hasText(link.url));
-const hasContent =
-    canRegister ||
-    hasDirections ||
-    hasLinks ||
-    slides.length > 0 ||
-    pageData.details?.some(hasText) ||
-    hasPortableContent(pageData.description) ||
-    faqs.some((faq) => hasText(faq.question) || hasText(faq.answer)) ||
-    pageData.sponsors?.some((s) => s?.tier && s.sponsor?.logo?.asset) ||
-    pageData.schedule?.some((track) => track.days?.some((day) => day.daySchedule?.length));
+const hasContent = hasEventContent(pageData);
 ---
 
 <style>
