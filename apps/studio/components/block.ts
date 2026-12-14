@@ -1,6 +1,6 @@
 import { defineField, type PreviewValue } from 'sanity'
 import { createLinkFields } from './link'
-import { previewColumn, previewColumnLayout } from './columnPreview'
+import { checkColumnWidths, previewColumn, previewColumnLayout } from './columnPreview'
 
 // Text block whose links can point at a page/event (no slugs to remember) or an outside URL.
 export const richTextBlock = {
@@ -216,6 +216,13 @@ export const customBlock = defineField({
                             title: 'Column',
                             fields: [
                                 defineField({
+                                    name: 'width',
+                                    title: 'Width (%)',
+                                    type: 'number',
+                                    description: 'Share of the row this column takes on wider screens. Leave empty to split the leftover space evenly with other empty columns. Columns stack on phones.',
+                                    validation: (Rule) => Rule.min(10).max(90).precision(1)
+                                }),
+                                defineField({
                                     name: 'content',
                                     title: 'Column Content',
                                     type: 'array',
@@ -231,13 +238,14 @@ export const customBlock = defineField({
                             ],
                             preview: {
                                 select: {
-                                    content: 'content'
+                                    content: 'content',
+                                    width: 'width'
                                 },
                                 prepare: (value) => previewColumn(value) as PreviewValue
                             }
                         }
                     ],
-                    validation: (Rule) => Rule.min(2).max(4)
+                    validation: (Rule) => Rule.min(2).max(4).custom(checkColumnWidths)
                 })
             ],
             preview: {

@@ -2,6 +2,7 @@
 import { PortableText } from "astro-portabletext";
 import { sharedBlocks, sharedMarks } from "@/components/sanity/blocks";
 import type { Page } from "@bbcs/sanity-types";
+import { columnTracks } from "@/lib/columns";
 
 type ColumnLayoutBlock = Extract<
     NonNullable<Page["content"]>[number],
@@ -21,7 +22,15 @@ const gridColumns: Record<number, string> = {
     3: "md:grid-cols-3",
     4: "sm:grid-cols-2 lg:grid-cols-4",
 };
+// With widths set, the row uses them once there is room for every column side by side.
+const customColumns: Record<number, string> = {
+    4: "sm:grid-cols-2 lg:grid-cols-(--columns)",
+};
 const columns = node.columns ?? [];
+const tracks = columnTracks(columns.map((column) => column.width));
+const layout = tracks
+    ? customColumns[columns.length] ?? "md:grid-cols-(--columns)"
+    : gridColumns[columns.length] ?? "md:grid-cols-2";
 ---
 
 <style>
@@ -30,7 +39,7 @@ const columns = node.columns ?? [];
     }
 </style>
 
-<div class:list={["grid grid-cols-1 gap-5 sm:gap-10 my-10", gridColumns[columns.length] ?? "md:grid-cols-2"]}>
+<div class:list={["grid grid-cols-1 gap-5 sm:gap-10 my-10", layout]} style={tracks ? { "--columns": tracks } : undefined}>
     {columns.map((column) => (
         <div class="min-w-0 flex flex-col gap-y-2 sm:gap-y-4 justify-center items-center">
             {column.content && <PortableText value={column.content} components={components} />}

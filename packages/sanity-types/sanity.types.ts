@@ -363,6 +363,7 @@ export type Page = {
       }
     | {
         columns?: Array<{
+          width?: number
           content?: Array<
             | {
                 children?: Array<{

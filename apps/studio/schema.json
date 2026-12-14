@@ -2505,6 +2505,13 @@
                       "of": {
                         "type": "object",
                         "attributes": {
+                          "width": {
+                            "type": "objectAttribute",
+                            "value": {
+                              "type": "number"
+                            },
+                            "optional": true
+                          },
                           "content": {
                             "type": "objectAttribute",
                             "value": {
