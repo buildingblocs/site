@@ -1,5 +1,6 @@
-import { defineField } from 'sanity'
+import { defineField, type PreviewValue } from 'sanity'
 import { createLinkFields } from './link'
+import { previewColumn, previewColumnLayout } from './columnPreview'
 
 // Text block whose links can point at a page/event (no slugs to remember) or an outside URL.
 export const richTextBlock = {
@@ -229,9 +230,10 @@ export const customBlock = defineField({
                                 })
                             ],
                             preview: {
-                                prepare() {
-                                    return { title: 'Column Section' }
-                                }
+                                select: {
+                                    content: 'content'
+                                },
+                                prepare: (value) => previewColumn(value) as PreviewValue
                             }
                         }
                     ],
@@ -242,13 +244,7 @@ export const customBlock = defineField({
                 select: {
                     columns: 'columns'
                 },
-                prepare({ columns }) {
-                    const count = columns?.length || 0;
-                    return {
-                        title: 'Column Layout',
-                        subtitle: `${count} Column${count === 1 ? '' : 's'}`
-                    }
-                }
+                prepare: (value) => previewColumnLayout(value) as PreviewValue
             }
         }
     ]
