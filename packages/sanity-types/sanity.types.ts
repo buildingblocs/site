@@ -284,6 +284,7 @@ export type Page = {
     _key: string
   }>
   shareImage?: ShareImage
+  contentWidth?: 'narrow' | 'default' | 'wide' | 'full'
   content?: Array<
     | {
         children?: Array<{

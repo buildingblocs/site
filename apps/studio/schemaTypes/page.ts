@@ -152,6 +152,25 @@ export const pageType = defineType({
       hidden: ({document}) => !document?.useImageHero,
     }),
     shareImageField,
+    defineField({
+      name: 'contentWidth',
+      title: 'Content width',
+      description:
+        'How wide the content below can get on large screens. Phones always use the full screen. Pages in a documentation section keep the documentation layout.',
+      type: 'string',
+      options: {
+        list: [
+          {title: 'Narrow (768px), for reading', value: 'narrow'},
+          {title: 'Default (1152px)', value: 'default'},
+          {title: 'Wide (1400px)', value: 'wide'},
+          {title: 'Full width', value: 'full'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'default',
+      hidden: ({document}) => Boolean(document?.showList || document?.docsMode),
+    }),
     customBlock,
   ],
 })

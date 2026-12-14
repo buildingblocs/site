@@ -1903,6 +1903,31 @@
         },
         "optional": true
       },
+      "contentWidth": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "narrow"
+            },
+            {
+              "type": "string",
+              "value": "default"
+            },
+            {
+              "type": "string",
+              "value": "wide"
+            },
+            {
+              "type": "string",
+              "value": "full"
+            }
+          ]
+        },
+        "optional": true
+      },
       "content": {
         "type": "objectAttribute",
         "value": {

@@ -1,5 +1,6 @@
 ---
 import { sanityClient } from "sanity:client";
+import { stegaClean } from "@sanity/client/stega";
 import { IS_PREVIEW } from "@/lib/preview";
 import { hasPortableContent, hasText } from "@/lib/content";
 import { findRoute } from "@/lib/route";
@@ -44,6 +45,15 @@ const components = {
     mark: sharedMarks,
 };
 
+// The page's "Content width" setting in Studio; older pages without one get the default.
+const contentWidths = {
+    narrow: "max-w-3xl",
+    default: "max-w-6xl",
+    wide: "max-w-[87.5rem]",
+    full: "max-w-none",
+} as const;
+const contentWidth = contentWidths[stegaClean(pageData.contentWidth) ?? "default"] ?? contentWidths.default;
+
 const formattedTitle = pageData.title
     ? pageData.title.replace(", ", ",<br>")
     : "";
@@ -87,7 +97,7 @@ const formattedTitle = pageData.title
         <MainDirectory pages={childPages} grids={3} />
     ) : (
         pageData.content && (
-            <div class="rich-text max-w-6xl px-5 mx-auto flex flex-col mt-5 gap-y-5">
+            <div class:list={["rich-text px-5 mx-auto flex flex-col mt-5 gap-y-5", contentWidth]}>
                 <PortableText
                     value={pageData.content}
                     components={components}

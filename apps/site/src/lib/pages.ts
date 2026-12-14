@@ -1,4 +1,5 @@
 import type { SanityClient } from "@sanity/client";
+import type { Page } from "@bbcs/sanity-types";
 import { stegaClean } from "@sanity/client/stega";
 import { cached } from "@/lib/cache";
 import { trimSlug } from "@/lib/utils";
@@ -21,6 +22,7 @@ export type SanityPage = {
     imageHero?: Array<any>;
     shareImage?: any;
     content?: any;
+    contentWidth?: Page["contentWidth"];
     // set on the stand-in for an event that has pages inside it
     isEvent?: boolean;
 };
