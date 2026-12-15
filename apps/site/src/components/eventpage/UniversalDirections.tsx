@@ -75,7 +75,7 @@ function StepsList({ steps }: { steps: Step[] }) {
 
 export default function UniversalDirections({ data }: { data: Day[] }) {
     return (
-        <Tabs className="my-5 flex-col">
+        <Tabs className="my-5 flex-col" defaultValue={data[0]?._key}>
             <TabsList className="tab-list">
                 {data.map((day) => (
                     <TabsTrigger key={day._key}
@@ -89,7 +89,8 @@ export default function UniversalDirections({ data }: { data: Day[] }) {
             {data.map((day) => (
                 <TabsContent key={day._key} value={day._key}>
                     <Tabs
-                        className="flex-col gap-x-1">
+                        className="flex-col gap-x-1"
+                        defaultValue={day.tracks?.[0]?._key}>
                         <TabsList
                             className="tab-list">
                             {day.tracks?.map((track) => (
@@ -103,7 +104,7 @@ export default function UniversalDirections({ data }: { data: Day[] }) {
                         {day.tracks?.map((track) => (
                             <TabsContent key={track._key} value={track._key}>
                                 {track.methods && track.methods.length > 0 ? (
-                                    <Tabs className="flex-col">
+                                    <Tabs className="flex-col" defaultValue={track.methods[0]._key}>
                                         <TabsList
                                             className="tab-list-wrap">
                                             {track.methods.map((method) => (
